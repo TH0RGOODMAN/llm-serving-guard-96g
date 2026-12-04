@@ -11,8 +11,8 @@
 **SLO-Guard** is a lightweight (`~260 LoC`), non-intrusive async OpenAI-compatible reverse proxy that protects interactive Service-Level Objectives (**SLO**) in high-density Large Language Model (LLM) serving without patching engine internals. Benchmarked on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (`96 GB` GDDR7, `SM 12.0`, `600W` TDP)** serving unquantized **`Qwen/Qwen3-32B` (`BF16`, `~65.5 GB` weights)**, this repository combines first-principles **Roofline calibration**, **Blackwell native `FP8` KV cache evaluation**, and **3-seed mixed-burst ablation studies**.
 
 ### Headline Empirical Results
-- **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.2 tok/s`) achieves **`95.0%` Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
-- **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting burst drain time by **`23.1%`**.
+- **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.19 tok/s`) achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
+- **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting gated burst drain time by **`23.1%`** vs. static `Dual-Lane Only` (`62.0s → 47.7s`).
 - **Blackwell SM120 Native `FP8` KV Synergy**: Enabling `--kv-cache-dtype fp8` expands the 92%-VRAM KV pool by **`1.88×`** (`92,160 → 173,056` tokens), lifts `C=48` throughput to **`674.1 tok/s`**, and halves concurrent long-decode KV footprint (`30.06% → 15.01%`).
 
 ---
@@ -51,7 +51,7 @@ python src/demo_local.py
 | **GDDR7 Intra-GPU Copy Bandwidth** | **`1,461.90 GB/s`** | Theoretical `Qwen3-32B` (`65.5 GB` BF16) `Batch=1` ceiling = **`22.32 tok/s`** |
 | **PCIe Pinned Transfer Bandwidth** | **`56.90 GB/s` (H2D) / `56.56 GB/s` (D2H)** | `25.7×` slower than GDDR7 — explains CPU KV-swap latency cliff |
 | **BF16 Tensor Core GEMM Peak** | **`408.67 TFLOPS`** | Empirical Roofline Ridge Point = **`279.55 FLOPs/Byte`** |
-| **Observed `vLLM 0.34.0` `C=1` Decode** | **`21.20 tok/s`** (`TPOT = 47.0 ms`) | Achieves **`95.0%` Model Bandwidth Utilization (MBU)** |
+| **Observed `vLLM 0.34.0` `C=1` Decode** | **`21.19 tok/s`** (`TPOT = 47.0 ms`) | Achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** |
 
 ![Concurrency Scaling & KV/Power Profile](./figures/fig1_scaling_and_memory.png)
 
@@ -79,7 +79,7 @@ Under a high-density KV cache pool (`1,100` blocks = `17,600` KV tokens) hit by 
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Direct `vLLM` (Baseline)** | `25.0% ± 0.0%` | `2044.6 ± 196.6` | `3483.1 ± 128.2` | `3674.8 ± 215.8` | `100.0%` | `23.5 ± 0.1s` |
 | **Dual-Lane Only (Ablation)** | **`100.0% ± 0.0%`** | `134.0 ± 0.2` | `157.4 ± 1.6` | `159.2 ± 1.8` | `80.0%` *(20% timeout)* | `62.0 ± 0.1s` |
-| **SLO-Guard (Full Stack)** | **`100.0% ± 0.0%`** | **`135.6 ± 1.6`** | **`155.8 ± 0.8` (`22.4×` faster)** | **`158.3 ± 1.5` (`23.2×` faster)** | **`100.0%` (`0` drops)** | **`47.7 ± 0.1s` (`-23.1%`)** |
+| **SLO-Guard (Full Stack)** | **`100.0% ± 0.0%`** | **`135.6 ± 1.6`** | **`155.8 ± 0.8` (`22.4×` faster)** | **`158.3 ± 1.5` (`23.2×` faster)** | **`100.0%` (`0` drops)** | **`47.7 ± 0.1s` (`-23.1%` vs. Dual-Lane)** |
 
 ---
 
