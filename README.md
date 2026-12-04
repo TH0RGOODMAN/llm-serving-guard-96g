@@ -1,5 +1,6 @@
 # SLO-Guard: Reliability-Aware Dual-Lane Admission & KV-Waterline QoS for 32B LLM Serving on 96GB Blackwell GPU
 
+[![CI](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml/badge.svg)](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](./src/slo_guard.py)
 [![Engine](https://img.shields.io/badge/Engine-vLLM%200.34%20%7C%20OpenAI%20SSE-00A67E)](./src/run_experiments.py)
 [![Hardware](https://img.shields.io/badge/Hardware-NVIDIA%20Blackwell%2096GB%20GDDR7-76B900?logo=nvidia&logoColor=white)](./results/hw_roofline_96g.json)
@@ -14,6 +15,7 @@
 - **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.19 tok/s`) achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
 - **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting gated burst drain time by **`23.1%`** vs. static `Dual-Lane Only` (`62.0s → 47.7s`).
 - **Blackwell SM120 Native `FP8` KV Synergy**: Enabling `--kv-cache-dtype fp8` expands the 92%-VRAM KV pool by **`1.88×`** (`92,160 → 173,056` tokens), lifts `C=48` throughput to **`674.1 tok/s`**, and halves concurrent long-decode KV footprint (`30.06% → 15.01%`).
+- **Custom `@triton.jit` Fused RMSNorm & `torch.profiler` CUDA Breakdown**: Single-pass register-resident Triton `RMSNorm` (`D = 5120`) delivers **`7.31×–10.54×` speedup** over unfused Eager PyTorch (`1.06×–1.65×` over `torch.compile`), sustaining **`1,522.8 GB/s` off-chip GDDR7 bandwidth** (`N=32K`, `335 MB > 128 MB` L2) and **`2,450.5 GB/s` L2-boosted bandwidth** (`N=2K`); leaf CUDA profiling (`ProfilerActivity.CUDA`) confirms the transition from `cutlass` Tensor-Core GEMM (`84.1%` in Prefill) to `cublasGemv` (`B=1`) and `flash_fwd_splitkv` KV reads (`15.2%` at `B=32`), while Triton cuts Norm/Activation CUDA time by **`62.4%–69.7%`**.
 
 ---
 
@@ -92,7 +94,24 @@ Under a high-density KV cache pool (`1,100` blocks = `17,600` KV tokens) hit by 
 
 ---
 
-## 4. Engineering Boundaries & Reproduction
+## 4. Operator-Level `@triton.jit` Kernel & `torch.profiler` CUDA Breakdown
+
+To connect macro-level Roofline curves with micro-level GPU execution on `SM 12.0` (`Triton 3.8.0`, `PyTorch 2.14.1+cu130`), `src/triton_rmsnorm_and_profiler.py` benchmarks a custom single-pass `@triton.jit` Fused `RMSNorm` (`D = 5120`, FP32 SRAM variance accumulation, BF16 I/O) and profiles a `Qwen3-32B`-geometry GQA + SwiGLU layer stack (`hidden=5120, inter=25600, 64Q/8KV`):
+
+![Triton Fused RMSNorm & torch.profiler CUDA Breakdown](./figures/fig5_triton_and_kernel_profile.png)
+
+| Operator / Profiling Regime | Key Empirical Measurement (96GB Blackwell) | Hardware Mechanism |
+| :--- | :---: | :--- |
+| **`RMSNorm` `N=1` (`3.46 µs` vs `25.28 µs`)** | **`7.31×` faster** than Eager (`1.59×` vs `compile`) | Eliminates multi-kernel launch & intermediate HBM round-trips |
+| **`RMSNorm` `N=2,048` (`41.9 MB` I/O)** | **`2,450.5 GB/s`** (`7.94×` vs Eager `308.6 GB/s`) | Partial residency inside Blackwell's **128 MB L2 cache** |
+| **`RMSNorm` `N=32,768` (`335.5 MB` I/O)** | **`1,522.8 GB/s`** (`9.49×` vs Eager `160.5 GB/s`) | True off-chip **GDDR7 steady-state streaming** (`>128 MB` L2) |
+| **`Prefill (B=2, S=2048)` Leaf Kernels** | **`84.1%`** `cutlass` Tensor-Core GEMM / `3.3%` FlashAttn | Compute-bound dense GEMM regime (`>279.6 FLOPs/Byte`) |
+| **`Decode (B=1, KV=2048)` Leaf Kernels** | **`96.6%`** `cublasGemv` (`42.55 ms` 64-layer extrap.) | Strict weight-streaming GEMV (`matches vLLM 47.0 ms TPOT`) |
+| **`Decode (B=32, KV=2048)` Leaf Kernels** | **`15.2%`** `flash_fwd_splitkv`; Norm/Elem **`-69.7%`** | Batched KV reads rise `9×`, motivating `FP8 KV` + Triton fusion |
+
+---
+
+## 5. Engineering Boundaries & Reproduction
 
 - **Design Scope**: `SLO-Guard` intentionally operates as an engine-agnostic OpenAI HTTP/SSE proxy (`~1 ms` forwarding overhead) rather than patching internal scheduler C++/Python loops. Character-based token estimation keeps event-loop latency negligible; strict-schema tasks (e.g., non-truncatable JSON/code generation) should disable `max_tokens` clamping (`--disable-degradation`) and route heavy overflow to a dedicated batch replica.
 
@@ -103,20 +122,25 @@ llm-serving-guard-96g/
 │   ├── demo_local.py         # Zero-GPU laptop live replay sandbox (~6s end-to-end)
 │   ├── hw_roofline_probe.py  # PCIe H2D/D2H, GDDR7 BW & BF16 GEMM Roofline microbenchmark
 │   ├── run_experiments.py    # Automated Qwen3-32B BF16 scaling & 3-seed ablation harness
-│   ├── run_fp8_kv_study.py   # Blackwell SM120 FP8 KV capacity & footprint benchmark
-│   └── make_figures.py       # Publication-grade 300-DPI PNG + vector PDF plot generator
-├── results/                  # Verifiable JSON summaries & per-request CSV latency traces
+│   ├── run_fp8_kv_study.py             # Blackwell SM120 FP8 KV capacity & footprint benchmark
+│   ├── triton_rmsnorm_and_profiler.py  # Custom @triton.jit Fused RMSNorm & torch.profiler CUDA breakdown
+│   └── make_figures.py                 # Publication-grade 300-DPI PNG + vector PDF plot generator
+├── tests/
+│   └── test_slo_guard.py               # Automated unit & async SSE proxy integration suite (pytest)
+├── results/                            # Verifiable JSON summaries & per-request CSV latency traces
 ├── figures/                  # 300-DPI PNG and vector PDF benchmark figures
 ├── requirements.txt
 └── LICENSE
 ```
 
 ```bash
-# 1. Zero-GPU local live demo
+# 1. Automated pytest suite + Zero-GPU local live demo
+pytest -v
 python src/demo_local.py
 
-# 2. Full 96GB GPU Roofline & vLLM Qwen3-32B benchmark reproduction
+# 2. Full 96GB GPU Roofline, Triton Kernel & vLLM Qwen3-32B benchmark reproduction
 python src/hw_roofline_probe.py
+python src/triton_rmsnorm_and_profiler.py --out-dir ./results
 python src/run_experiments.py --meta-json ./model_meta.json --out-dir ./results
 python src/run_fp8_kv_study.py --meta-json ./model_meta.json --out-dir ./results
 python src/make_figures.py --results-dir ./results --figures-dir ./figures

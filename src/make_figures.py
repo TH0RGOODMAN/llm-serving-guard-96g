@@ -7,6 +7,8 @@
   - fig1_scaling_and_memory.{png,pdf}      : 32B BF16 并发吞吐拐点与 96GB 显存/KV 水位剖析
   - fig2_burst_kv_and_ttft_trace.{png,pdf} : 长短混跑洪峰下 KV 显存轨迹与逐请求首字延迟散点对照
   - fig3_ablation_slo_metrics.{png,pdf}    : 三方案（Baseline / 消融 / SLO-Guard）3 随机种子均值±标准差对比
+  - fig4_fp8_and_preemption_defense.{png,pdf}: Blackwell 原生 FP8 KV 扩容与双层降级保护
+  - fig5_triton_and_kernel_profile.{png,pdf}: Triton 融合 RMSNorm 带宽曲线与 torch.profiler 算子核函数拆解
 """
 from __future__ import annotations
 
@@ -313,6 +315,95 @@ def plot_fig4(exp1: list[dict], exp4: dict, out_dir: Path) -> None:
     save_dual(fig, out_dir / "fig4_fp8_and_preemption_defense")
 
 
+def plot_fig5(exp5: dict, out_dir: Path) -> None:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 4.9))
+
+    # Panel (a): Triton Fused RMSNorm vs PyTorch Eager & torch.compile Bandwidth Curve
+    sweep = exp5.get("triton_rmsnorm_sweep", [])
+    if sweep:
+        x_idx = np.arange(len(sweep))
+        tok_labels = [str(r["num_tokens"]) if r["num_tokens"] < 1024 else f"{r['num_tokens']//1024}K" for r in sweep]
+        eager_bw = [r["eager_eff_gbps"] for r in sweep]
+        comp_bw = [r["torch_compile_eff_gbps"] for r in sweep]
+        trit_bw = [r["triton_eff_gbps"] for r in sweep]
+        speedups = [r["triton_speedup_vs_eager"] for r in sweep]
+        ceil_bw = float(exp5.get("reference_gddr7_copy_bw_gbps", 1461.9))
+
+        ax1.plot(x_idx, eager_bw, marker="^", linestyle="--", linewidth=2.1, markersize=6.5, color=PALETTE["red_strong"], label="PyTorch Eager (Unfused)")
+        ax1.plot(x_idx, comp_bw, marker="D", linestyle="-.", linewidth=2.1, markersize=6.0, color=PALETTE["teal"], label="torch.compile (Inductor)")
+        ax1.plot(x_idx, trit_bw, marker="o", linestyle="-", linewidth=2.6, markersize=7.0, color=PALETTE["blue_main"], label="Triton Fused (@triton.jit)")
+        ax1.axhline(ceil_bw, color="black", linestyle=":", linewidth=1.5, alpha=0.8, label=f"GDDR7 Copy Baseline ({ceil_bw:.0f} GB/s)")
+        ax1.axvline(8.5, color="#64748B", linestyle="--", linewidth=1.2, alpha=0.7)
+        ax1.text(8.62, ceil_bw * 0.22, ">128MB L2\n(Off-Chip\nGDDR7)", fontsize=8.3, color="#334155", fontweight="bold")
+
+        peak_i = int(np.argmax(trit_bw))
+        ax1.annotate(
+            f"L2-Boosted Peak: {trit_bw[peak_i]:.0f} GB/s ({speedups[peak_i]:.1f}x vs Eager)",
+            xy=(peak_i, trit_bw[peak_i]),
+            xytext=(peak_i - 1.5, trit_bw[peak_i] + 290),
+            arrowprops={"arrowstyle": "->", "lw": 1.4, "color": PALETTE["blue_main"]},
+            fontsize=8.8,
+            fontweight="bold",
+            color=PALETTE["blue_main"],
+        )
+        last_i = len(sweep) - 1
+        ax1.annotate(
+            f"Off-Chip: {trit_bw[last_i]:.0f} GB/s\n({speedups[last_i]:.1f}x vs Eager)",
+            xy=(last_i, trit_bw[last_i]),
+            xytext=(last_i - 3.6, trit_bw[last_i] + 420),
+            arrowprops={"arrowstyle": "->", "lw": 1.3, "color": "#0F172A"},
+            fontsize=8.6,
+            fontweight="bold",
+            color="#0F172A",
+        )
+        ax1.set_xticks(x_idx)
+        ax1.set_xticklabels(tok_labels, rotation=20)
+        ax1.set_xlabel("Token Batch Size N (Qwen3-32B Hidden Dim D = 5120, BF16)")
+        ax1.set_ylabel("Effective Algorithmic Bandwidth (GB/s)")
+        ax1.set_ylim(0, max(ceil_bw * 1.35, max(trit_bw) * 1.24))
+        ax1.grid(True, linestyle="--", alpha=0.35)
+        ax1.legend(loc="upper left", fontsize=8.8)
+        ax1.set_title("(a) Triton Single-Pass RMSNorm (L2 vs. Off-Chip GDDR7)")
+
+    # Panel (b): torch.profiler Leaf CUDA Kernel Share (%) across Prefill vs Decode
+    prof_rows = exp5.get("profiler_operator_breakdown", [])
+    if prof_rows:
+        p_labels = [
+            r["label"].replace(" (", "\n(") for r in prof_rows
+        ]
+        xp = np.arange(len(prof_rows))
+        gemm_p = np.array([r["category_share_pct"]["GEMM_TensorCore"] for r in prof_rows])
+        attn_p = np.array([r["category_share_pct"]["Attention_KV"] for r in prof_rows])
+        norm_p = np.array([r["category_share_pct"]["Norm_Activation_Elem"] for r in prof_rows])
+        oth_p = np.array([r["category_share_pct"]["Other_CUDA"] for r in prof_rows])
+
+        w = 0.54
+        ax2.bar(xp, gemm_p, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.2, label="Linear Proj (GEMM / B=1 GEMV)")
+        ax2.bar(xp, attn_p, bottom=gemm_p, width=w, color=PALETTE["teal"], edgecolor="black", linewidth=1.2, label="Split-KV FlashAttention")
+        ax2.bar(xp, norm_p, bottom=gemm_p + attn_p, width=w, color=PALETTE["red_2"], edgecolor="black", linewidth=1.2, hatch="//", label="RMSNorm & Activation")
+        if float(oth_p.max()) > 0.5:
+            ax2.bar(xp, oth_p, bottom=gemm_p + attn_p + norm_p, width=w, color=PALETTE["neutral"], edgecolor="black", linewidth=1.2, label="Other CUDA")
+
+        for idx, r in enumerate(prof_rows):
+            ms_64 = r["extrapolated_64layer_ms"]
+            ax2.text(idx, 102.0, f"{ms_64:.1f}ms", ha="center", va="bottom", fontsize=8.6, fontweight="bold", color="#1E293B")
+            tag = f"{gemm_p[idx]:.0f}%\n(GEMV)" if r["batch"] == 1 else f"{gemm_p[idx]:.0f}%"
+            ax2.text(idx, gemm_p[idx] * 0.48, tag, ha="center", va="center", fontsize=8.4, color="white", fontweight="bold")
+            if attn_p[idx] >= 10.0:
+                ax2.text(idx, gemm_p[idx] + attn_p[idx] * 0.5, f"{attn_p[idx]:.1f}%", ha="center", va="center", fontsize=8.2, color="white", fontweight="bold")
+
+        ax2.set_xticks(xp)
+        ax2.set_xticklabels(p_labels, fontsize=8.8)
+        ax2.set_ylabel("Leaf CUDA Kernel Time Share (%)")
+        ax2.set_ylim(0, 126)
+        ax2.grid(axis="y", linestyle="--", alpha=0.35)
+        ax2.legend(loc="upper right", ncol=2, fontsize=8.4)
+        ax2.set_title("(b) torch.profiler 64-Layer Extrapolated CUDA Breakdown")
+
+    fig.tight_layout()
+    save_dual(fig, out_dir / "fig5_triton_and_kernel_profile")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", required=True)
@@ -336,6 +427,10 @@ def main() -> None:
     if exp4_path.exists():
         exp4 = json.loads(exp4_path.read_text(encoding="utf-8"))
         plot_fig4(exp1, exp4, fig_dir)
+    exp5_path = res_dir / "exp5_triton_and_profiler_96g.json"
+    if exp5_path.exists():
+        exp5 = json.loads(exp5_path.read_text(encoding="utf-8"))
+        plot_fig5(exp5, fig_dir)
     print(f"Saved publication figures (PNG + PDF) to {fig_dir}")
 
 

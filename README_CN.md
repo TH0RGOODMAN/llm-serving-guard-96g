@@ -1,5 +1,7 @@
 # SLO-Guard：面向 32B 大模型推理服务的双车道流控与 KV 水位自适应降级网关（96GB Blackwell 真机实测）
 
+[![CI](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml/badge.svg)](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml)
+
 **[English Documentation (README.md)](./README.md) | 简体中文**
 
 本项目针对大语言模型（LLM）高密度在线推理中典型的**混合突发队头阻塞（Head-of-Line Blocking）**与**长队列超时丢单**等服务性能可靠性退化问题，在不侵入修改底层推理引擎源码的前提下，设计并实现了兼容标准 OpenAI SSE 流式协议的轻量化异步反向代理网关 **`SLO-Guard`**（约 260 行纯异步 Python）。全套实验基于单卡 **NVIDIA RTX PRO 6000 Blackwell Server Edition（96 GB GDDR7，SM 12.0，600W TDP）** 与非量化满血 **`Qwen/Qwen3-32B`（BF16 精度，权重约 65.5 GB）** 完成闭环验证。
@@ -18,6 +20,9 @@
    - **完整 `SLO-Guard`（快慢双车道隔离 + 水位/积压动态输出限长）**：短查询 P95 TTFT 压缩 **`22.4 倍`**至 **`155.8 ms`**，实现**短查询 SLO 与重型任务完成率双 `100.0%`**，且较纯静态分道将总排空耗时缩短 **`23.1%`（`62.0s → 47.7s`）**。
 3. **Blackwell 原生 `FP8 KV Cache` + 网关双层协同（`src/run_fp8_kv_study.py`）**：
    - 同等 92% 显存分配率下启用 `--kv-cache-dtype fp8`，并发上下文池由 `92,160` 词元扩容 **`1.88 倍`**至 **`173,056` 词元**，`C=48` 峰值吞吐升至 **`674.1 tok/s`**，12 并发长序列解码峰值 KV 占用由 `30.06%` 精准减半至 **`15.01%`**，配合网关动态预算控制将 P95 端到端周转耗时压缩 **`55.4%`**（`21.1s → 9.4s`）。
+4. **算子级 `@triton.jit` 融合核函数与 `torch.profiler` CUDA 拆解（`src/triton_rmsnorm_and_profiler.py`）**：
+   - 手写单遍寄存器驻留融合算子 **Triton Fused `RMSNorm`**（`Qwen3-32B` 隐藏维 `D=5120`，`BF16`），较原生 PyTorch Eager 提速 **`7.31×～10.54×`**（较 `torch.compile` 提速 `1.06×～1.65×`），在超出 128MB L2 缓存的 `N=32,768` 稳态区实现 **`1,522.8 GB/s`** 片外 GDDR7 有效流式带宽（`N=2,048` L2 驻留峰值达 **`2,450.5 GB/s`**）；
+   - 基于 `torch.profiler` 叶子级 CUDA 核函数拆解印证：Prefill（`B=2, S=2048`）由 `cutlass` Tensor Core 稠密矩阵乘主导（**`84.1%`**）；单流 Decode（`B=1`）切换为访存受限 `cublasGemv`（64 层折算 `42.55 ms`，与 `vLLM` 实测 `47.0 ms` 高度吻合）；高并发 Decode（`B=32`）下 `flash_fwd_splitkv` 显存注意力读取占比跃升 9 倍至 **`15.2%`**，且融合算子将归一化/逐元素核耗时削减 **`62.4%～69.7%`**。
 
 ---
 
@@ -26,7 +31,8 @@
 无需 GPU 环境，在任意笔记本上即可启动 Roofline 标定模拟后端与真实的 `SLOGuardProxy` 网关，现场回放长短混合 SSE 突发流量并观察分流降级指标：
 
 ```bash
-pip install aiohttp numpy
+pip install aiohttp numpy pytest pytest-asyncio
+pytest -v
 python src/demo_local.py
 ```
 
@@ -42,6 +48,8 @@ python src/demo_local.py
   ![图3](./figures/fig3_ablation_slo_metrics.png)
 - **图 4：Blackwell SM120 FP8 KV 扩容效应与双层防抢占验证**  
   ![图4](./figures/fig4_fp8_and_preemption_defense.png)
+- **图 5：Triton 单遍融合 RMSNorm 带宽曲线与 `torch.profiler` Prefill/Decode 核函数拆解**  
+  ![图5](./figures/fig5_triton_and_kernel_profile.png)
 
 ---
 
