@@ -173,44 +173,106 @@ if HAS_TRITON:
         rstd = 1.0 / tl.sqrt(mean_sq + eps)
 
         w = tl.load(W_ptr + cols, mask=mask, other=0.0)
-        # Match Qwen3RMSNorm BF16 rounding: cast normalized x to input dtype, then multiply weight
-        y = (x * rstd).to(w.dtype) * w
+        out_dtype = Y_ptr.dtype.element_ty
+        # Match Qwen3RMSNorm BF16 rounding: cast normalized x to output dtype, then multiply weight
+        y = (x * rstd).to(out_dtype) * w.to(out_dtype)
         tl.store(y_row_ptr + cols, y, mask=mask)
+
+    @triton.jit
+    def _rmsnorm_fwd_tiled_kernel(
+        X_ptr,
+        W_ptr,
+        Y_ptr,
+        stride_x_row,
+        stride_y_row,
+        D,
+        eps,
+        BLOCK_SIZE: tl.constexpr,
+    ):
+        """Two-pass tiled fallback for ultra-wide hidden dimensions (D > 16,384) to prevent register spill."""
+        row_idx = tl.program_id(0)
+        x_row_ptr = X_ptr + row_idx * stride_x_row
+        y_row_ptr = Y_ptr + row_idx * stride_y_row
+
+        acc_sq = tl.zeros([BLOCK_SIZE], dtype=tl.float32)
+        for off in range(0, D, BLOCK_SIZE):
+            cols = off + tl.arange(0, BLOCK_SIZE)
+            mask = cols < D
+            x_tile = tl.load(x_row_ptr + cols, mask=mask, other=0.0).to(tl.float32)
+            acc_sq += x_tile * x_tile
+        rstd = 1.0 / tl.sqrt(tl.sum(acc_sq, axis=0) / D + eps)
+
+        out_dtype = Y_ptr.dtype.element_ty
+        for off in range(0, D, BLOCK_SIZE):
+            cols = off + tl.arange(0, BLOCK_SIZE)
+            mask = cols < D
+            x_tile = tl.load(x_row_ptr + cols, mask=mask, other=0.0).to(tl.float32)
+            w_tile = tl.load(W_ptr + cols, mask=mask, other=0.0)
+            y_tile = (x_tile * rstd).to(out_dtype) * w_tile.to(out_dtype)
+            tl.store(y_row_ptr + cols, y_tile, mask=mask)
+
+
+def _validate_rmsnorm_inputs(x: "torch.Tensor", weight: "torch.Tensor", eps: float) -> None:
+    if x.ndim < 1:
+        raise ValueError("Input tensor x must be at least 1D")
+    if weight.ndim != 1 or x.shape[-1] != weight.shape[0]:
+        raise ValueError(f"Hidden dim mismatch: x.shape[-1]={x.shape[-1]} vs weight.shape={tuple(weight.shape)}")
+    if eps < 0.0:
+        raise ValueError("eps must be non-negative")
 
 
 def triton_rmsnorm(x: "torch.Tensor", weight: "torch.Tensor", eps: float = 1e-6) -> "torch.Tensor":
-    """Launches the single-pass `@triton.jit` Fused RMSNorm kernel over arbitrary leading dimensions."""
+    """Launches `@triton.jit` Fused RMSNorm over arbitrary leading dimensions (single-pass <=16K, tiled >16K)."""
     if not HAS_TRITON or torch is None:
         raise RuntimeError("Triton and PyTorch with CUDA are required to launch triton_rmsnorm")
+    _validate_rmsnorm_inputs(x, weight, eps)
     orig_shape = x.shape
     d = orig_shape[-1]
+    if x.numel() == 0:
+        return torch.empty_like(x)
+
     x_2d = x.contiguous().view(-1, d)
+    w_1d = weight.contiguous()
     n_rows = x_2d.shape[0]
     y_2d = torch.empty_like(x_2d)
 
-    block_size = triton.next_power_of_2(d)
-    num_warps = 8 if block_size <= 8192 else 16
-    _rmsnorm_fwd_kernel[(n_rows,)](
-        x_2d,
-        weight,
-        y_2d,
-        x_2d.stride(0),
-        y_2d.stride(0),
-        d,
-        eps,
-        BLOCK_SIZE=block_size,
-        num_warps=num_warps,
-    )
+    if d <= 16384:
+        block_size = triton.next_power_of_2(d)
+        num_warps = 4 if block_size <= 1024 else (8 if block_size <= 8192 else 16)
+        _rmsnorm_fwd_kernel[(n_rows,)](
+            x_2d,
+            w_1d,
+            y_2d,
+            x_2d.stride(0),
+            y_2d.stride(0),
+            d,
+            eps,
+            BLOCK_SIZE=block_size,
+            num_warps=num_warps,
+        )
+    else:
+        _rmsnorm_fwd_tiled_kernel[(n_rows,)](
+            x_2d,
+            w_1d,
+            y_2d,
+            x_2d.stride(0),
+            y_2d.stride(0),
+            d,
+            eps,
+            BLOCK_SIZE=4096,
+            num_warps=8,
+        )
     return y_2d.view(orig_shape)
 
 
 def eager_rmsnorm(x: "torch.Tensor", weight: "torch.Tensor", eps: float = 1e-6) -> "torch.Tensor":
     """Standard HuggingFace `Qwen3RMSNorm` eager implementation (multiple global memory round-trips)."""
+    _validate_rmsnorm_inputs(x, weight, eps)
     in_dtype = x.dtype
     x_f32 = x.to(torch.float32)
     variance = x_f32.pow(2).mean(-1, keepdim=True)
     x_norm = x_f32 * torch.rsqrt(variance + eps)
-    return weight * x_norm.to(in_dtype)
+    return weight.to(in_dtype) * x_norm.to(in_dtype)
 
 
 # ---------------------------------------------------------------------------

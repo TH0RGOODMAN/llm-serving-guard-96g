@@ -177,6 +177,23 @@ async def test_dual_lane_isolation_and_degraded_clamping() -> None:
             assert abs(m["latest_kv_usage"] - 0.78) < 1e-6
             assert m["latest_preemptions"] == 5
 
+            # Invalid JSON body -> clean HTTP 400 without bumping total_requests
+            async with session.post(f"{guard_url}/v1/chat/completions", data=b"not-json") as bad_r:
+                assert bad_r.status == 400
+
+            # Verify OpenAI `max_completion_tokens` is also dynamically clamped in DEGRADED mode
+            async with session.post(
+                f"{guard_url}/v1/chat/completions",
+                json={
+                    "model": "Qwen3-32B",
+                    "messages": [{"role": "user", "content": "z" * 4000}],
+                    "max_completion_tokens": 512,
+                    "stream": False,
+                },
+            ) as mc_r:
+                assert mc_r.status == 200
+            assert observed_payloads[-1]["max_completion_tokens"] == 128
+
             # Reset clears counters while preserving latest gauge
             async with session.post(f"{guard_url}/guard/reset") as rr:
                 assert rr.status == 200
@@ -279,6 +296,31 @@ def test_rmsnorm_numpy_ref_and_bandwidth_math() -> None:
     # Logical bytes = (2*1000*5120 + 5120)*2 = 20,490,240 bytes; at 20.49024 us -> 1000.0 GB/s
     gbps = trp.compute_rmsnorm_effective_gbps(1000, 5120, 2, 20.49024)
     assert abs(gbps - 1000.0) < 0.05
+
+    # Non-contiguous sliced 3D view (`x_3d[:, ::2, :]`) must match contiguous output
+    x_3d = rng.standard_normal((2, 6, 5120)).astype(np.float32)
+    x_sliced = x_3d[:, ::2, :]
+    assert not x_sliced.flags["C_CONTIGUOUS"]
+    y_sliced = trp.rmsnorm_numpy_ref(x_sliced, w, eps=1e-6)
+    y_contig = trp.rmsnorm_numpy_ref(np.ascontiguousarray(x_sliced), w, eps=1e-6)
+    assert np.allclose(y_sliced, y_contig, atol=1e-6)
+
+
+@pytest.mark.asyncio
+async def test_upstream_unreachable_returns_clean_502() -> None:
+    cfg = sg.GuardConfig(backend_url="http://127.0.0.1:1")
+    guard_runner, guard_url = await _start_ephemeral_app(sg.create_app(cfg))
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post(
+                f"{guard_url}/v1/chat/completions",
+                json={"messages": [{"role": "user", "content": "hello"}], "stream": False},
+            ) as resp:
+                assert resp.status == 502
+                data = await resp.json()
+                assert data["error"]["type"] == "upstream_error"
+    finally:
+        await guard_runner.cleanup()
 
 
 def test_profiler_leaf_event_categorization() -> None:

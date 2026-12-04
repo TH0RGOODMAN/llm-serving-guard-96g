@@ -141,7 +141,19 @@ class SLOGuardProxy:
         return web.json_response({"ok": True})
 
     async def handle_chat_completions(self, request: web.Request) -> web.StreamResponse:
-        body = await request.json()
+        try:
+            body = await request.json()
+        except Exception:
+            return web.json_response(
+                {"error": {"message": "Invalid JSON request body", "type": "invalid_request_error"}},
+                status=400,
+            )
+        if not isinstance(body, dict):
+            return web.json_response(
+                {"error": {"message": "JSON body must be an object", "type": "invalid_request_error"}},
+                status=400,
+            )
+
         self.metrics.total_requests += 1
 
         est_prompt_toks = estimate_tokens(body.get("messages") or [])
@@ -175,13 +187,16 @@ class SLOGuardProxy:
                 self.heavy_waiters -= 1
 
             sem = self.heavy_sem
-            # DEGRADED 状态优雅降级：动态收紧重型请求单次最大输出长度，释放显存块给短请求
+            # DEGRADED 状态优雅降级：动态收紧重型请求单次最大输出长度（兼容 max_tokens 与 max_completion_tokens）
             if self.cfg.enable_waterline_degradation and (
                 self.metrics.latest_kv_usage >= self.cfg.degrade_kv_watermark or self.heavy_waiters >= 2
             ):
-                orig_max = int(body.get("max_tokens") or 512)
+                tok_key = "max_completion_tokens" if "max_completion_tokens" in body else "max_tokens"
+                orig_max = int(body.get(tok_key) or body.get("max_tokens") or 512)
                 if orig_max > self.cfg.degraded_heavy_max_tokens:
-                    body["max_tokens"] = self.cfg.degraded_heavy_max_tokens
+                    body[tok_key] = self.cfg.degraded_heavy_max_tokens
+                    if "max_tokens" in body and tok_key != "max_tokens":
+                        body["max_tokens"] = min(int(body["max_tokens"]), self.cfg.degraded_heavy_max_tokens)
                     self.metrics.degraded_requests += 1
         else:
             self.metrics.fast_lane_requests += 1
@@ -211,6 +226,11 @@ class SLOGuardProxy:
                         await stream_resp.write(chunk)
                 await stream_resp.write_eof()
                 return stream_resp
+        except aiohttp.ClientError as exc:
+            return web.json_response(
+                {"error": {"message": f"Upstream serving engine unreachable: {exc}", "type": "upstream_error"}},
+                status=502,
+            )
         finally:
             sem.release()
 

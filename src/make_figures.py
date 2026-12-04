@@ -334,27 +334,28 @@ def plot_fig5(exp5: dict, out_dir: Path) -> None:
         ax1.plot(x_idx, trit_bw, marker="o", linestyle="-", linewidth=2.6, markersize=7.0, color=PALETTE["blue_main"], label="Triton Fused (@triton.jit)")
         ax1.axhline(ceil_bw, color="black", linestyle=":", linewidth=1.5, alpha=0.8, label=f"GDDR7 Copy Baseline ({ceil_bw:.0f} GB/s)")
         ax1.axvline(8.5, color="#64748B", linestyle="--", linewidth=1.2, alpha=0.7)
-        ax1.text(8.62, ceil_bw * 0.22, ">128MB L2\n(Off-Chip\nGDDR7)", fontsize=8.3, color="#334155", fontweight="bold")
+        ax1.text(8.60, ceil_bw * 0.16, "Single Tensor\n>128MB L2\n(Off-Chip GDDR7)", fontsize=8.0, color="#334155", fontweight="bold")
 
         peak_i = int(np.argmax(trit_bw))
         ax1.annotate(
             f"L2-Boosted Peak: {trit_bw[peak_i]:.0f} GB/s ({speedups[peak_i]:.1f}x vs Eager)",
             xy=(peak_i, trit_bw[peak_i]),
-            xytext=(peak_i - 1.5, trit_bw[peak_i] + 290),
+            xytext=(peak_i - 2.3, trit_bw[peak_i] + 310),
             arrowprops={"arrowstyle": "->", "lw": 1.4, "color": PALETTE["blue_main"]},
-            fontsize=8.8,
+            fontsize=8.6,
             fontweight="bold",
             color=PALETTE["blue_main"],
         )
         last_i = len(sweep) - 1
         ax1.annotate(
-            f"Off-Chip: {trit_bw[last_i]:.0f} GB/s\n({speedups[last_i]:.1f}x vs Eager)",
+            f"Off-Chip Steady: {trit_bw[last_i]:.0f} GB/s\n({speedups[last_i]:.1f}x vs Eager)",
             xy=(last_i, trit_bw[last_i]),
-            xytext=(last_i - 3.6, trit_bw[last_i] + 420),
+            xytext=(last_i - 1.95, trit_bw[last_i] + 580),
             arrowprops={"arrowstyle": "->", "lw": 1.3, "color": "#0F172A"},
-            fontsize=8.6,
+            fontsize=8.5,
             fontweight="bold",
             color="#0F172A",
+            bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.88},
         )
         ax1.set_xticks(x_idx)
         ax1.set_xticklabels(tok_labels, rotation=20)

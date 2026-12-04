@@ -15,7 +15,7 @@
 - **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.19 tok/s`) achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
 - **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting gated burst drain time by **`23.1%`** vs. static `Dual-Lane Only` (`62.0s → 47.7s`).
 - **Blackwell SM120 Native `FP8` KV Synergy**: Enabling `--kv-cache-dtype fp8` expands the 92%-VRAM KV pool by **`1.88×`** (`92,160 → 173,056` tokens), lifts `C=48` throughput to **`674.1 tok/s`**, and halves concurrent long-decode KV footprint (`30.06% → 15.01%`).
-- **Custom `@triton.jit` Fused RMSNorm & `torch.profiler` CUDA Breakdown**: Single-pass register-resident Triton `RMSNorm` (`D = 5120`) delivers **`7.31×–10.54×` speedup** over unfused Eager PyTorch (`1.06×–1.65×` over `torch.compile`), sustaining **`1,522.8 GB/s` off-chip GDDR7 bandwidth** (`N=32K`, `335 MB > 128 MB` L2) and **`2,450.5 GB/s` L2-boosted bandwidth** (`N=2K`); leaf CUDA profiling (`ProfilerActivity.CUDA`) confirms the transition from `cutlass` Tensor-Core GEMM (`84.1%` in Prefill) to `cublasGemv` (`B=1`) and `flash_fwd_splitkv` KV reads (`15.2%` at `B=32`), while Triton cuts Norm/Activation CUDA time by **`62.4%–69.7%`**.
+- **Custom `@triton.jit` Fused RMSNorm & `torch.profiler` CUDA Breakdown**: Single-pass register-resident Triton `RMSNorm` (`D = 5120`) delivers **`7.31×–10.54×` speedup** over unfused Eager PyTorch (`1.06×–1.65×` over `torch.compile`), sustaining **`1,522.8 GB/s` off-chip GDDR7 bandwidth** (`N=32K`, `671.1 MB` round-trip I/O / `335.5 MB` per tensor `> 128 MB` L2) and **`2,450.5 GB/s` L2-boosted bandwidth** (`N=2K`, `42.0 MB` I/O); leaf CUDA profiling (`ProfilerActivity.CUDA`) confirms the transition from `cutlass` Tensor-Core GEMM (`84.1%` in Prefill) to memory-bound `cublasGemv`/small-M linear projection (`93.8%–96.6%` at `B=1`) and `flash_fwd_splitkv` KV reads (`15.2%` at `B=32`), while Triton cuts Norm/Activation CUDA time by **`62.4%–69.7%`**.
 
 ---
 
@@ -103,10 +103,10 @@ To connect macro-level Roofline curves with micro-level GPU execution on `SM 12.
 | Operator / Profiling Regime | Key Empirical Measurement (96GB Blackwell) | Hardware Mechanism |
 | :--- | :---: | :--- |
 | **`RMSNorm` `N=1` (`3.46 µs` vs `25.28 µs`)** | **`7.31×` faster** than Eager (`1.59×` vs `compile`) | Eliminates multi-kernel launch & intermediate HBM round-trips |
-| **`RMSNorm` `N=2,048` (`41.9 MB` I/O)** | **`2,450.5 GB/s`** (`7.94×` vs Eager `308.6 GB/s`) | Partial residency inside Blackwell's **128 MB L2 cache** |
-| **`RMSNorm` `N=32,768` (`335.5 MB` I/O)** | **`1,522.8 GB/s`** (`9.49×` vs Eager `160.5 GB/s`) | True off-chip **GDDR7 steady-state streaming** (`>128 MB` L2) |
+| **`RMSNorm` `N=2,048` (`42.0 MB` I/O)** | **`2,450.5 GB/s`** (`7.94×` vs Eager `308.6 GB/s`) | Write-back residency inside Blackwell's **128 MB L2 cache** |
+| **`RMSNorm` `N=32,768` (`671.1 MB` I/O)** | **`1,522.8 GB/s`** (`9.49×` vs Eager `160.5 GB/s`) | True off-chip **GDDR7 steady-state streaming** (`335.5 MB/tensor > 128 MB` L2) |
 | **`Prefill (B=2, S=2048)` Leaf Kernels** | **`84.1%`** `cutlass` Tensor-Core GEMM / `3.3%` FlashAttn | Compute-bound dense GEMM regime (`>279.6 FLOPs/Byte`) |
-| **`Decode (B=1, KV=2048)` Leaf Kernels** | **`96.6%`** `cublasGemv` (`42.55 ms` 64-layer extrap.) | Strict weight-streaming GEMV (`matches vLLM 47.0 ms TPOT`) |
+| **`Decode (B=1, KV=2048, Triton)`** | **`96.6%`** `cublasGemv`/Linear (`42.55 ms` 64-layer extrap.) | Strict weight-streaming GEMV (`43.89 ms` Eager; matches `vLLM` `47.0 ms`) |
 | **`Decode (B=32, KV=2048)` Leaf Kernels** | **`15.2%`** `flash_fwd_splitkv`; Norm/Elem **`-69.7%`** | Batched KV reads rise `9×`, motivating `FP8 KV` + Triton fusion |
 
 ---
