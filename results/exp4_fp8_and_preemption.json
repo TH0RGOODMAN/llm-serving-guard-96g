@@ -1,0 +1,88 @@
+{
+  "bf16_kv_pool_92pct": {
+    "available_kv_gib": 23.51,
+    "kv_cache_tokens": 92160
+  },
+  "fp8_kv_pool_92pct": {
+    "available_kv_gib": 23.5,
+    "kv_cache_tokens": 173056
+  },
+  "kv_capacity_multiplier": 1.88,
+  "vllm_fp8_scaling": [
+    {
+      "engine": "vLLM-FP8KV",
+      "concurrency": 1,
+      "output_throughput_tok_s": 21.3,
+      "ttft_p50_ms": 69.3,
+      "ttft_p95_ms": 69.9,
+      "tpot_p50_ms": 46.7
+    },
+    {
+      "engine": "vLLM-FP8KV",
+      "concurrency": 8,
+      "output_throughput_tok_s": 161.6,
+      "ttft_p50_ms": 360.9,
+      "ttft_p95_ms": 364.7,
+      "tpot_p50_ms": 46.1
+    },
+    {
+      "engine": "vLLM-FP8KV",
+      "concurrency": 16,
+      "output_throughput_tok_s": 296.2,
+      "ttft_p50_ms": 709.0,
+      "ttft_p95_ms": 709.3,
+      "tpot_p50_ms": 47.0
+    },
+    {
+      "engine": "vLLM-FP8KV",
+      "concurrency": 32,
+      "output_throughput_tok_s": 504.7,
+      "ttft_p50_ms": 1399.5,
+      "ttft_p95_ms": 1399.9,
+      "tpot_p50_ms": 49.2
+    },
+    {
+      "engine": "vLLM-FP8KV",
+      "concurrency": 48,
+      "output_throughput_tok_s": 674.1,
+      "ttft_p50_ms": 1862.4,
+      "ttft_p95_ms": 2061.2,
+      "tpot_p50_ms": 51.7
+    }
+  ],
+  "preemption_cliff_study": [
+    {
+      "method": "BF16-NoGuard",
+      "concurrent_requests": 12,
+      "ok_requests": 12,
+      "peak_kv_usage_pct": 30.06,
+      "kv_preemptions": 0,
+      "tpot_p50_ms": 48.46,
+      "tpot_p95_ms": 49.38,
+      "e2e_p95_ms": 21087.03,
+      "wall_time_s": 21.09
+    },
+    {
+      "method": "BF16+SLO-Guard",
+      "concurrent_requests": 12,
+      "ok_requests": 12,
+      "peak_kv_usage_pct": 20.81,
+      "kv_preemptions": 0,
+      "tpot_p50_ms": 48.19,
+      "tpot_p95_ms": 49.81,
+      "e2e_p95_ms": 9409.55,
+      "wall_time_s": 9.41
+    },
+    {
+      "method": "Blackwell-FP8-KV",
+      "concurrent_requests": 12,
+      "ok_requests": 12,
+      "peak_kv_usage_pct": 15.01,
+      "kv_preemptions": 0,
+      "tpot_p50_ms": 47.16,
+      "tpot_p95_ms": 48.01,
+      "e2e_p95_ms": 20541.59,
+      "wall_time_s": 20.54
+    }
+  ]
+}

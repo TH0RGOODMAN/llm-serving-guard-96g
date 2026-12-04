@@ -1,0 +1,2918 @@
+{
+  "per_seed_runs": [
+    {
+      "method": "Direct-vLLM",
+      "seed": 42,
+      "wall_time_s": 23.63,
+      "short_total": 28,
+      "short_slo_met": 7,
+      "short_slo_rate_pct": 25.0,
+      "short_ttft_p50_ms": 1901.01,
+      "short_ttft_p95_ms": 3339.2,
+      "short_ttft_p99_ms": 3416.5,
+      "short_tpot_p50_ms": 59.58,
+      "short_tpot_p95_ms": 106.42,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 53.96,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 0
+    },
+    {
+      "method": "DualLane-Only",
+      "seed": 42,
+      "wall_time_s": 62.07,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 134.1,
+      "short_ttft_p95_ms": 158.09,
+      "short_ttft_p99_ms": 160.38,
+      "short_tpot_p50_ms": 50.52,
+      "short_tpot_p95_ms": 51.09,
+      "heavy_completed": 8,
+      "peak_kv_usage_pct": 16.29,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 2
+    },
+    {
+      "method": "SLO-Guard",
+      "seed": 42,
+      "wall_time_s": 47.72,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 137.81,
+      "short_ttft_p95_ms": 157.0,
+      "short_ttft_p99_ms": 158.73,
+      "short_tpot_p50_ms": 50.52,
+      "short_tpot_p95_ms": 51.09,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 16.29,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 6,
+      "guard_shed_count": 0
+    },
+    {
+      "method": "Direct-vLLM",
+      "seed": 43,
+      "wall_time_s": 23.43,
+      "short_total": 28,
+      "short_slo_met": 7,
+      "short_slo_rate_pct": 25.0,
+      "short_ttft_p50_ms": 1910.22,
+      "short_ttft_p95_ms": 3459.43,
+      "short_ttft_p99_ms": 3663.27,
+      "short_tpot_p50_ms": 58.57,
+      "short_tpot_p95_ms": 105.61,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 53.96,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 0
+    },
+    {
+      "method": "DualLane-Only",
+      "seed": 43,
+      "wall_time_s": 61.92,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 134.19,
+      "short_ttft_p95_ms": 155.25,
+      "short_ttft_p99_ms": 156.68,
+      "short_tpot_p50_ms": 50.52,
+      "short_tpot_p95_ms": 51.1,
+      "heavy_completed": 8,
+      "peak_kv_usage_pct": 16.2,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 2
+    },
+    {
+      "method": "SLO-Guard",
+      "seed": 43,
+      "wall_time_s": 47.56,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 134.56,
+      "short_ttft_p95_ms": 155.04,
+      "short_ttft_p99_ms": 156.32,
+      "short_tpot_p50_ms": 50.52,
+      "short_tpot_p95_ms": 51.11,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 16.2,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 6,
+      "guard_shed_count": 0
+    },
+    {
+      "method": "Direct-vLLM",
+      "seed": 44,
+      "wall_time_s": 23.35,
+      "short_total": 28,
+      "short_slo_met": 7,
+      "short_slo_rate_pct": 25.0,
+      "short_ttft_p50_ms": 2322.61,
+      "short_ttft_p95_ms": 3650.51,
+      "short_ttft_p99_ms": 3944.63,
+      "short_tpot_p50_ms": 58.69,
+      "short_tpot_p95_ms": 95.84,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 53.96,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 0
+    },
+    {
+      "method": "DualLane-Only",
+      "seed": 44,
+      "wall_time_s": 62.08,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 133.78,
+      "short_ttft_p95_ms": 158.86,
+      "short_ttft_p99_ms": 160.63,
+      "short_tpot_p50_ms": 50.53,
+      "short_tpot_p95_ms": 51.14,
+      "heavy_completed": 8,
+      "peak_kv_usage_pct": 16.29,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 0,
+      "guard_shed_count": 2
+    },
+    {
+      "method": "SLO-Guard",
+      "seed": 44,
+      "wall_time_s": 47.75,
+      "short_total": 28,
+      "short_slo_met": 28,
+      "short_slo_rate_pct": 100.0,
+      "short_ttft_p50_ms": 134.27,
+      "short_ttft_p95_ms": 155.46,
+      "short_ttft_p99_ms": 159.96,
+      "short_tpot_p50_ms": 50.53,
+      "short_tpot_p95_ms": 51.15,
+      "heavy_completed": 10,
+      "peak_kv_usage_pct": 16.29,
+      "kv_preemptions_delta": 0,
+      "guard_degraded_count": 6,
+      "guard_shed_count": 0
+    }
+  ],
+  "aggregated_3seeds": {
+    "Direct-vLLM": {
+      "short_slo_rate_pct": {
+        "mean": 25.0,
+        "std": 0.0
+      },
+      "short_ttft_p50_ms": {
+        "mean": 2044.61,
+        "std": 196.61
+      },
+      "short_ttft_p95_ms": {
+        "mean": 3483.05,
+        "std": 128.18
+      },
+      "short_ttft_p99_ms": {
+        "mean": 3674.8,
+        "std": 215.76
+      },
+      "short_tpot_p50_ms": {
+        "mean": 58.95,
+        "std": 0.45
+      },
+      "peak_kv_usage_pct": {
+        "mean": 53.96,
+        "std": 0.0
+      },
+      "kv_preemptions_delta": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "wall_time_s": {
+        "mean": 23.47,
+        "std": 0.12
+      }
+    },
+    "DualLane-Only": {
+      "short_slo_rate_pct": {
+        "mean": 100.0,
+        "std": 0.0
+      },
+      "short_ttft_p50_ms": {
+        "mean": 134.02,
+        "std": 0.18
+      },
+      "short_ttft_p95_ms": {
+        "mean": 157.4,
+        "std": 1.55
+      },
+      "short_ttft_p99_ms": {
+        "mean": 159.23,
+        "std": 1.81
+      },
+      "short_tpot_p50_ms": {
+        "mean": 50.52,
+        "std": 0.0
+      },
+      "peak_kv_usage_pct": {
+        "mean": 16.26,
+        "std": 0.04
+      },
+      "kv_preemptions_delta": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "wall_time_s": {
+        "mean": 62.02,
+        "std": 0.07
+      }
+    },
+    "SLO-Guard": {
+      "short_slo_rate_pct": {
+        "mean": 100.0,
+        "std": 0.0
+      },
+      "short_ttft_p50_ms": {
+        "mean": 135.55,
+        "std": 1.6
+      },
+      "short_ttft_p95_ms": {
+        "mean": 155.83,
+        "std": 0.84
+      },
+      "short_ttft_p99_ms": {
+        "mean": 158.34,
+        "std": 1.51
+      },
+      "short_tpot_p50_ms": {
+        "mean": 50.52,
+        "std": 0.0
+      },
+      "peak_kv_usage_pct": {
+        "mean": 16.26,
+        "std": 0.04
+      },
+      "kv_preemptions_delta": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "wall_time_s": {
+        "mean": 47.68,
+        "std": 0.08
+      }
+    }
+  },
+  "seed42_timeseries": {
+    "Direct-vLLM": [
+      {
+        "t_s": 0.0,
+        "kv_usage_pct": 0.0,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.26,
+        "kv_usage_pct": 0.27,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.51,
+        "kv_usage_pct": 4.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.77,
+        "kv_usage_pct": 4.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.02,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.27,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.53,
+        "kv_usage_pct": 9.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.78,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.03,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.29,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.55,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.8,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.05,
+        "kv_usage_pct": 21.2,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.31,
+        "kv_usage_pct": 27.12,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.56,
+        "kv_usage_pct": 27.12,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.81,
+        "kv_usage_pct": 27.12,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.07,
+        "kv_usage_pct": 39.22,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.32,
+        "kv_usage_pct": 39.22,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.57,
+        "kv_usage_pct": 39.22,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.83,
+        "kv_usage_pct": 39.22,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.08,
+        "kv_usage_pct": 39.22,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.34,
+        "kv_usage_pct": 46.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.59,
+        "kv_usage_pct": 46.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.84,
+        "kv_usage_pct": 46.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.1,
+        "kv_usage_pct": 46.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.35,
+        "kv_usage_pct": 48.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.6,
+        "kv_usage_pct": 49.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.85,
+        "kv_usage_pct": 50.05,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.11,
+        "kv_usage_pct": 50.32,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.36,
+        "kv_usage_pct": 50.32,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.62,
+        "kv_usage_pct": 50.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.87,
+        "kv_usage_pct": 50.77,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.12,
+        "kv_usage_pct": 51.05,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.38,
+        "kv_usage_pct": 52.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.63,
+        "kv_usage_pct": 52.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.88,
+        "kv_usage_pct": 52.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.14,
+        "kv_usage_pct": 52.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.39,
+        "kv_usage_pct": 52.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.65,
+        "kv_usage_pct": 53.05,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.9,
+        "kv_usage_pct": 53.23,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.15,
+        "kv_usage_pct": 53.32,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.41,
+        "kv_usage_pct": 53.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.66,
+        "kv_usage_pct": 53.78,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.91,
+        "kv_usage_pct": 53.78,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.17,
+        "kv_usage_pct": 53.96,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.42,
+        "kv_usage_pct": 53.69,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.68,
+        "kv_usage_pct": 53.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.93,
+        "kv_usage_pct": 49.14,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.18,
+        "kv_usage_pct": 43.68,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.44,
+        "kv_usage_pct": 43.68,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.69,
+        "kv_usage_pct": 43.68,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.94,
+        "kv_usage_pct": 43.68,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.2,
+        "kv_usage_pct": 43.77,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.45,
+        "kv_usage_pct": 43.95,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.71,
+        "kv_usage_pct": 44.04,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.96,
+        "kv_usage_pct": 44.4,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.22,
+        "kv_usage_pct": 44.49,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.47,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.72,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.98,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.23,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.48,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.74,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.99,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.24,
+        "kv_usage_pct": 44.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.5,
+        "kv_usage_pct": 44.68,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.75,
+        "kv_usage_pct": 44.86,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.0,
+        "kv_usage_pct": 44.95,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.26,
+        "kv_usage_pct": 45.13,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.51,
+        "kv_usage_pct": 45.4,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.77,
+        "kv_usage_pct": 45.4,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.02,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.28,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.53,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.78,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.04,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.29,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.54,
+        "kv_usage_pct": 45.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.8,
+        "kv_usage_pct": 45.59,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.05,
+        "kv_usage_pct": 45.77,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.31,
+        "kv_usage_pct": 45.86,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.56,
+        "kv_usage_pct": 45.95,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.81,
+        "kv_usage_pct": 46.31,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.07,
+        "kv_usage_pct": 46.31,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.32,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.57,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.83,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.08,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.34,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.59,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.84,
+        "kv_usage_pct": 46.41,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.1,
+        "kv_usage_pct": 46.5,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.35,
+        "kv_usage_pct": 41.95,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.61,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      }
+    ],
+    "DualLane-Only": [
+      {
+        "t_s": 0.0,
+        "kv_usage_pct": 0.0,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.26,
+        "kv_usage_pct": 0.27,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.51,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.76,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.02,
+        "kv_usage_pct": 9.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.27,
+        "kv_usage_pct": 9.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.52,
+        "kv_usage_pct": 10.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.78,
+        "kv_usage_pct": 10.56,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.03,
+        "kv_usage_pct": 10.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.28,
+        "kv_usage_pct": 11.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.54,
+        "kv_usage_pct": 11.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.79,
+        "kv_usage_pct": 12.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.04,
+        "kv_usage_pct": 12.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.3,
+        "kv_usage_pct": 12.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.55,
+        "kv_usage_pct": 13.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.8,
+        "kv_usage_pct": 13.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.06,
+        "kv_usage_pct": 14.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.31,
+        "kv_usage_pct": 14.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.56,
+        "kv_usage_pct": 15.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.82,
+        "kv_usage_pct": 15.47,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.07,
+        "kv_usage_pct": 15.47,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.32,
+        "kv_usage_pct": 15.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.58,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.83,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.08,
+        "kv_usage_pct": 16.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.34,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.59,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.84,
+        "kv_usage_pct": 16.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.1,
+        "kv_usage_pct": 15.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.35,
+        "kv_usage_pct": 15.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.6,
+        "kv_usage_pct": 15.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.86,
+        "kv_usage_pct": 14.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.11,
+        "kv_usage_pct": 14.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.36,
+        "kv_usage_pct": 14.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.62,
+        "kv_usage_pct": 13.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.87,
+        "kv_usage_pct": 13.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.13,
+        "kv_usage_pct": 13.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.38,
+        "kv_usage_pct": 12.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.63,
+        "kv_usage_pct": 11.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.89,
+        "kv_usage_pct": 11.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.14,
+        "kv_usage_pct": 10.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.4,
+        "kv_usage_pct": 10.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.65,
+        "kv_usage_pct": 10.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.9,
+        "kv_usage_pct": 9.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.16,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.41,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.66,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.92,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.17,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.43,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.68,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.93,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.19,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.44,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.69,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.95,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.2,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.45,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.71,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.96,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.21,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.47,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.72,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.97,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.23,
+        "kv_usage_pct": 4.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.48,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.73,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.99,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.24,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.49,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.75,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.0,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.25,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.51,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.76,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.01,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.27,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.52,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.77,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.03,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.28,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.54,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.79,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.04,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.29,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.55,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.8,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.05,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.31,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.56,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.81,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.07,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.32,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.58,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.83,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.08,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.34,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.59,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.84,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.1,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.35,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.61,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.86,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.11,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.37,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.62,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.88,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.13,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.38,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.64,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.89,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.14,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.4,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.65,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.91,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.16,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.41,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.67,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.92,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.17,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.43,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.68,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.93,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.19,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.44,
+        "kv_usage_pct": 4.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.69,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.95,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.2,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.46,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.71,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.96,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.22,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.47,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.72,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.98,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.23,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.48,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.74,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.99,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.25,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.5,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.75,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.01,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.26,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.51,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.77,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.02,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.28,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.53,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.78,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.04,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.29,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.55,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.8,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.05,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.31,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.56,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.81,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.07,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.32,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.58,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.83,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.08,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.34,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.59,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.84,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.1,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.35,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.6,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.86,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.11,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.36,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.62,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.87,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.12,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.38,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.63,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.88,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.14,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.39,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.64,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.9,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.15,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.41,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.66,
+        "kv_usage_pct": 4.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.91,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.17,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.42,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.67,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.93,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 48.18,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 48.44,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 48.69,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 48.94,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 49.2,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 49.45,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 49.71,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 49.96,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 50.21,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 50.47,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 50.72,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 50.97,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 51.23,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 51.48,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 51.73,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 51.99,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 52.24,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 52.49,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 52.75,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 53.0,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 53.26,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 53.51,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 53.76,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 54.02,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 54.27,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 54.52,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 54.78,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 55.03,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 55.28,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 55.54,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 55.79,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 56.05,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 56.3,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 56.55,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 56.8,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 57.06,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 57.31,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 57.56,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 57.82,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 58.07,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 58.32,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 58.58,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 58.83,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 59.09,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 59.34,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 59.59,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 59.85,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 60.1,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 60.36,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 60.61,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 60.86,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 61.11,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 61.37,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 61.62,
+        "kv_usage_pct": 9.37,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 61.87,
+        "kv_usage_pct": 9.46,
+        "preemptions_delta": 0
+      }
+    ],
+    "SLO-Guard": [
+      {
+        "t_s": 0.0,
+        "kv_usage_pct": 0.0,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.26,
+        "kv_usage_pct": 0.27,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.51,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 0.76,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.02,
+        "kv_usage_pct": 9.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.27,
+        "kv_usage_pct": 9.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.52,
+        "kv_usage_pct": 10.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 1.78,
+        "kv_usage_pct": 10.56,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.03,
+        "kv_usage_pct": 10.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.28,
+        "kv_usage_pct": 11.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.54,
+        "kv_usage_pct": 11.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 2.79,
+        "kv_usage_pct": 12.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.04,
+        "kv_usage_pct": 12.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.3,
+        "kv_usage_pct": 12.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.55,
+        "kv_usage_pct": 13.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 3.81,
+        "kv_usage_pct": 13.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.06,
+        "kv_usage_pct": 14.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.31,
+        "kv_usage_pct": 14.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.56,
+        "kv_usage_pct": 15.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 4.82,
+        "kv_usage_pct": 15.47,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.07,
+        "kv_usage_pct": 15.47,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.32,
+        "kv_usage_pct": 15.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.58,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 5.83,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.08,
+        "kv_usage_pct": 16.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.34,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.59,
+        "kv_usage_pct": 15.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 6.84,
+        "kv_usage_pct": 16.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.1,
+        "kv_usage_pct": 15.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.35,
+        "kv_usage_pct": 15.29,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.6,
+        "kv_usage_pct": 15.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 7.86,
+        "kv_usage_pct": 14.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.11,
+        "kv_usage_pct": 14.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.36,
+        "kv_usage_pct": 14.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.62,
+        "kv_usage_pct": 13.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 8.87,
+        "kv_usage_pct": 13.38,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.12,
+        "kv_usage_pct": 13.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.38,
+        "kv_usage_pct": 12.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.63,
+        "kv_usage_pct": 11.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 9.88,
+        "kv_usage_pct": 11.65,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.14,
+        "kv_usage_pct": 10.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.39,
+        "kv_usage_pct": 10.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.64,
+        "kv_usage_pct": 10.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 10.9,
+        "kv_usage_pct": 9.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.15,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.4,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.66,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 11.91,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.16,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.42,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.67,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 12.92,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.18,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.43,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.68,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 13.94,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.19,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.44,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.7,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 14.95,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.2,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.46,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.71,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 15.96,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.22,
+        "kv_usage_pct": 4.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.47,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.72,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 16.98,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.23,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.48,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.74,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 17.99,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.25,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.5,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 18.75,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.01,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.26,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.51,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 19.77,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.02,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.27,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.53,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 20.78,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.03,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.29,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.54,
+        "kv_usage_pct": 4.37,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 21.79,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.05,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.3,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.56,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 22.81,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.06,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.32,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.57,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 23.82,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.08,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.33,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.59,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 24.84,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.09,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.35,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.6,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 25.85,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.11,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.36,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.62,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 26.87,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.12,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.38,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.63,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 27.88,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.14,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.39,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.64,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 28.9,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.15,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.4,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.66,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 29.91,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.17,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.42,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.67,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 30.93,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.18,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.43,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.69,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 31.94,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.2,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.45,
+        "kv_usage_pct": 4.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.7,
+        "kv_usage_pct": 8.37,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 32.96,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.21,
+        "kv_usage_pct": 8.46,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.46,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.72,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 33.97,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.23,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.48,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.73,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 34.99,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.24,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.49,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 35.75,
+        "kv_usage_pct": 8.55,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.0,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.26,
+        "kv_usage_pct": 8.64,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.51,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 36.76,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.02,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.27,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.52,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 37.78,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.03,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.29,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.54,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 38.79,
+        "kv_usage_pct": 8.74,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.05,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.3,
+        "kv_usage_pct": 8.83,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.55,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 39.81,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.06,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.31,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.57,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 40.82,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.08,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.33,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.58,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 41.84,
+        "kv_usage_pct": 8.92,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.09,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.35,
+        "kv_usage_pct": 9.01,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.6,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 42.86,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.11,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.36,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.62,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 43.87,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.12,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.38,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.63,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 44.88,
+        "kv_usage_pct": 9.1,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.14,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.39,
+        "kv_usage_pct": 9.19,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.64,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 45.9,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.15,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.4,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.66,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 46.91,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.16,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.42,
+        "kv_usage_pct": 9.28,
+        "preemptions_delta": 0
+      },
+      {
+        "t_s": 47.67,
+        "kv_usage_pct": 4.64,
+        "preemptions_delta": 0
+      }
+    ]
+  }
+}

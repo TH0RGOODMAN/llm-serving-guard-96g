@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-12-04 03:57:45",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "compute_capability": "12.0",
+  "multiprocessor_count": 188,
+  "vram_total_mib": 97250.1,
+  "vram_total_gb": 94.97,
+  "cpu_cores": 48,
+  "system_ram_gb": 176.88,
+  "disk_free_gb": 46.02,
+  "python_version": "3.13.16",
+  "pytorch_version": "2.14.0+cu130",
+  "cuda_version": "13.0",
+  "nvidia_smi_summary": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 580.82.07, 97887 MiB, 600.00 W, 2430 MHz, 12481 MHz, 1, 16",
+  "pcie_h2d_gbps": 56.9,
+  "pcie_d2h_gbps": 56.56,
+  "vram_copy_bandwidth_gbps": 1461.9,
+  "vram_over_pcie_ratio": 25.7,
+  "bf16_gemm_tflops": 408.67,
+  "fp32_gemm_tflops": 73.53,
+  "roofline_ridge_flop_per_byte": 279.55,
+  "theoretical_32b_bf16_batch1_tok_per_s": 22.32
+}

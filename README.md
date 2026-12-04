@@ -1,0 +1,123 @@
+# SLO-Guard: Reliability-Aware Dual-Lane Admission & KV-Waterline QoS for 32B LLM Serving on 96GB Blackwell GPU
+
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](./src/slo_guard.py)
+[![Engine](https://img.shields.io/badge/Engine-vLLM%200.34%20%7C%20OpenAI%20SSE-00A67E)](./src/run_experiments.py)
+[![Hardware](https://img.shields.io/badge/Hardware-NVIDIA%20Blackwell%2096GB%20GDDR7-76B900?logo=nvidia&logoColor=white)](./results/hw_roofline_96g.json)
+[![Model](https://img.shields.io/badge/Model-Qwen3--32B%20(BF16%20%26%20FP8%20KV)-5C6BC0)](./results/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+**[English](./README.md) | [简体中文说明 (README_CN.md)](./README_CN.md)**
+
+**SLO-Guard** is a lightweight (`~260 LoC`), non-intrusive async OpenAI-compatible reverse proxy that protects interactive Service-Level Objectives (**SLO**) in high-density Large Language Model (LLM) serving without patching engine internals. Benchmarked on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (`96 GB` GDDR7, `SM 12.0`, `600W` TDP)** serving unquantized **`Qwen/Qwen3-32B` (`BF16`, `~65.5 GB` weights)**, this repository combines first-principles **Roofline calibration**, **Blackwell native `FP8` KV cache evaluation**, and **3-seed mixed-burst ablation studies**.
+
+### Headline Empirical Results
+- **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.2 tok/s`) achieves **`95.0%` Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
+- **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting burst drain time by **`23.1%`**.
+- **Blackwell SM120 Native `FP8` KV Synergy**: Enabling `--kv-cache-dtype fp8` expands the 92%-VRAM KV pool by **`1.88×`** (`92,160 → 173,056` tokens), lifts `C=48` throughput to **`674.1 tok/s`**, and halves concurrent long-decode KV footprint (`30.06% → 15.01%`).
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    Req["Mixed Arrival Stream<br/>(Short Interactive + Heavy RAG Burst)"] --> Guard["SLO-Guard Async Proxy<br/>(src/slo_guard.py)"]
+    Guard -->|"Est. Prompt <= 1024 tok<br/>Isolated Fast Semaphore"| Fast["Fast Lane<br/>(P95 TTFT: 155.8 ms)"]
+    Guard -->|"Est. Prompt > 1024 tok<br/>Bounded max_heavy=2"| Heavy["Heavy Lane +<br/>Dynamic Output Cap"]
+    Fast --> Engine["vLLM 0.34.0 + Qwen3-32B<br/>RTX PRO 6000 Blackwell (96GB)"]
+    Heavy --> Engine
+    Engine -->|"SM120 --kv-cache-dtype fp8"| Pool["1.88x KV Pool Expansion<br/>(92,160 -> 173,056 Tokens)"]
+    Engine -.->|"200ms Async Poll /metrics<br/>(KV Usage & Waiting Queue)"| Guard
+```
+
+---
+
+## 5-Second Laptop Quickstart (No GPU Required)
+
+Want to see `SLO-Guard` route live SSE streams on your own laptop without a 96GB GPU? Run the self-contained Roofline-calibrated replay sandbox:
+
+```bash
+pip install aiohttp numpy
+python src/demo_local.py
+```
+
+---
+
+## 1. Hardware Roofline & 96GB Concurrency Scaling (`Qwen3-32B` BF16)
+
+| Physical Metric | Measured Value | Systems Implication |
+| :--- | :---: | :--- |
+| **GPU Architecture** | NVIDIA RTX PRO 6000 Blackwell (`SM 12.0`, 188 SMs) | `97,887 MiB` GDDR7 (`600 W` TDP) |
+| **GDDR7 Intra-GPU Copy Bandwidth** | **`1,461.90 GB/s`** | Theoretical `Qwen3-32B` (`65.5 GB` BF16) `Batch=1` ceiling = **`22.32 tok/s`** |
+| **PCIe Pinned Transfer Bandwidth** | **`56.90 GB/s` (H2D) / `56.56 GB/s` (D2H)** | `25.7×` slower than GDDR7 — explains CPU KV-swap latency cliff |
+| **BF16 Tensor Core GEMM Peak** | **`408.67 TFLOPS`** | Empirical Roofline Ridge Point = **`279.55 FLOPs/Byte`** |
+| **Observed `vLLM 0.34.0` `C=1` Decode** | **`21.20 tok/s`** (`TPOT = 47.0 ms`) | Achieves **`95.0%` Model Bandwidth Utilization (MBU)** |
+
+![Concurrency Scaling & KV/Power Profile](./figures/fig1_scaling_and_memory.png)
+
+| Concurrency (`C`) | Total Decode Throughput (`tok/s`) | TTFT P50 (`ms`) | TTFT P95 (`ms`) | TPOT P50 (`ms`) | Peak KV Usage (`%`) | Peak GPU Power (`W`) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | `21.2` | `67.0` | `69.2` | `47.0` | `0.4%` | `413 W` |
+| **2** | `42.2` | `119.9` | `130.1` | `46.6` | `0.8%` | `385 W` |
+| **4** | `83.4` | `205.3` | `220.9` | `46.4` | `1.7%` | `413 W` |
+| **8** | `159.7` | `357.0` | `385.3` | `46.7` | `3.3%` | `466 W` |
+| **16** | `292.7` | `688.1` | `701.9` | `47.9` | `6.7%` | `544 W` |
+| **32** | `497.9` | `867.8` | `1383.8` | `55.3` | `13.3%` | **`608 W` (TDP Knee)** |
+| **48** | **`664.4` (`31.3×`)** | `2015.2` | `2015.6` | `51.8` | `20.0%` | **`610 W` (Power Bound)** |
+
+---
+
+## 2. Mixed-Burst Congestion & 3-Seed Ablation (`Seeds = 42, 43, 44`)
+
+Under a high-density KV cache pool (`1,100` blocks = `17,600` KV tokens) hit by **10 bursty heavy document requests** (`~3,800` prompt tokens, `320` max output tokens) alongside **28 continuous interactive queries** (`~160` prompt tokens, **SLO: `TTFT ≤ 1.5s` & `TPOT ≤ 85ms`**):
+
+![KV Trajectory & Per-Request TTFT](./figures/fig2_burst_kv_and_ttft_trace.png)
+
+![3-Seed Ablation Metrics](./figures/fig3_ablation_slo_metrics.png)
+
+| Method | Short-Query SLO Goodput (`%`) | Short TTFT P50 (`ms`) | Short TTFT P95 (`ms`) | Short TTFT P99 (`ms`) | Heavy Burst Completion (`%`) | Total Burst Drain Time (`s`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Direct `vLLM` (Baseline)** | `25.0% ± 0.0%` | `2044.6 ± 196.6` | `3483.1 ± 128.2` | `3674.8 ± 215.8` | `100.0%` | `23.5 ± 0.1s` |
+| **Dual-Lane Only (Ablation)** | **`100.0% ± 0.0%`** | `134.0 ± 0.2` | `157.4 ± 1.6` | `159.2 ± 1.8` | `80.0%` *(20% timeout)* | `62.0 ± 0.1s` |
+| **SLO-Guard (Full Stack)** | **`100.0% ± 0.0%`** | **`135.6 ± 1.6`** | **`155.8 ± 0.8` (`22.4×` faster)** | **`158.3 ± 1.5` (`23.2×` faster)** | **`100.0%` (`0` drops)** | **`47.7 ± 0.1s` (`-23.1%`)** |
+
+---
+
+## 3. Blackwell Native `FP8` KV Cache + Gateway Two-Layer Defense
+
+![Blackwell FP8 KV & Two-Layer Optimization](./figures/fig4_fp8_and_preemption_defense.png)
+
+- **Hardware Layer (`--kv-cache-dtype fp8`)**: Expands allocatable KV capacity under 92% VRAM (`~23.5 GiB` free after `65.5 GB` weights) from **`92,160` to `173,056` tokens (`1.88×`)**, raising `C=48` throughput to **`674.1 tok/s`** and cutting 12-way long-decode peak KV footprint in half (`30.06% → 15.01%`).
+- **Gateway Layer (`SLO-Guard`)**: Dynamically caps elastic heavy generation budgets under backlog pressure, shrinking P95 end-to-end turnaround by **`55.4%`** (`21.09s → 9.41s`).
+
+---
+
+## 4. Engineering Boundaries & Reproduction
+
+- **Design Scope**: `SLO-Guard` intentionally operates as an engine-agnostic OpenAI HTTP/SSE proxy (`~1 ms` forwarding overhead) rather than patching internal scheduler C++/Python loops. Character-based token estimation keeps event-loop latency negligible; strict-schema tasks (e.g., non-truncatable JSON/code generation) should disable `max_tokens` clamping (`--disable-degradation`) and route heavy overflow to a dedicated batch replica.
+
+```text
+llm-serving-guard-96g/
+├── src/
+│   ├── slo_guard.py          # Async OpenAI SSE Dual-Lane + Waterline QoS reverse proxy
+│   ├── demo_local.py         # Zero-GPU laptop live replay sandbox (~6s end-to-end)
+│   ├── hw_roofline_probe.py  # PCIe H2D/D2H, GDDR7 BW & BF16 GEMM Roofline microbenchmark
+│   ├── run_experiments.py    # Automated Qwen3-32B BF16 scaling & 3-seed ablation harness
+│   ├── run_fp8_kv_study.py   # Blackwell SM120 FP8 KV capacity & footprint benchmark
+│   └── make_figures.py       # Publication-grade 300-DPI PNG + vector PDF plot generator
+├── results/                  # Verifiable JSON summaries & per-request CSV latency traces
+├── figures/                  # 300-DPI PNG and vector PDF benchmark figures
+├── requirements.txt
+└── LICENSE
+```
+
+```bash
+# 1. Zero-GPU local live demo
+python src/demo_local.py
+
+# 2. Full 96GB GPU Roofline & vLLM Qwen3-32B benchmark reproduction
+python src/hw_roofline_probe.py
+python src/run_experiments.py --meta-json ./model_meta.json --out-dir ./results
+python src/run_fp8_kv_study.py --meta-json ./model_meta.json --out-dir ./results
+python src/make_figures.py --results-dir ./results --figures-dir ./figures
+```
