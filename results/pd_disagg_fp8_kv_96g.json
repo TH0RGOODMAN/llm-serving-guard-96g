@@ -1,0 +1,415 @@
+{
+  "timestamp_utc": "2026-12-04 14:32:28",
+  "hardware_and_os": {
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "compute_capability": "12.0",
+    "vram_gib": 94.97,
+    "sm_count": 188,
+    "linux_kernel": "6.6.159+",
+    "python_version": "3.13.16",
+    "pytorch_version": "2.14.1+cu130",
+    "tc_netem_kernel_active": false,
+    "kernel_so_max_pacing_rate_supported": true,
+    "total_benchmark_wall_s": 214.86
+  },
+  "model_and_kv_spec": {
+    "architecture": "Qwen3-8B Exact 36-Layer GQA Transformer (BF16)",
+    "n_layers": 36,
+    "d_model": 4096,
+    "n_heads": 32,
+    "n_kv_heads": 8,
+    "head_dim": 128,
+    "d_ff": 12288,
+    "prompt_len": 2048,
+    "prefill_batch": 3,
+    "decode_batch": 8,
+    "decode_steps": 20,
+    "kv_bf16_payload_mb": 301.99,
+    "kv_fp8_payload_mb": 150.99,
+    "fp8_kv_cosine_similarity": 0.999653,
+    "fp8_kv_relative_l2_error": 0.026359
+  },
+  "regime_summaries": {
+    "S0_NOMINAL": {
+      "count": 30,
+      "ttft_p50_ms": 309.75,
+      "ttft_p95_ms": 314.39,
+      "tpot_p50_ms": 13.7,
+      "tpot_p95_ms": 13.7,
+      "itl_p95_median_ms": 13.71,
+      "e2e_p50_ms": 570.07,
+      "prefill_gpu_p50_ms": 259.29,
+      "kv_net_transfer_p50_ms": 36.43,
+      "decode_total_p50_ms": 274.2,
+      "mean_nvml_power_w": 444.26,
+      "mean_nvml_gpu_util_pct": 93.41,
+      "mean_nvml_mem_bw_pct": 46.26,
+      "mean_net_goodput_gbps": 95.1,
+      "mean_tcp_rtt_us": 25.43,
+      "mean_tcp_rttvar_us": 2.8,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 0.2836,
+      "mean_net_stall_ms": 0.1
+    },
+    "S1_GPU_SM_CONTENTION": {
+      "count": 30,
+      "ttft_p50_ms": 499.52,
+      "ttft_p95_ms": 502.44,
+      "tpot_p50_ms": 29.5,
+      "tpot_p95_ms": 29.57,
+      "itl_p95_median_ms": 30.69,
+      "e2e_p50_ms": 1059.75,
+      "prefill_gpu_p50_ms": 433.22,
+      "kv_net_transfer_p50_ms": 37.38,
+      "decode_total_p50_ms": 589.97,
+      "mean_nvml_power_w": 562.22,
+      "mean_nvml_gpu_util_pct": 97.72,
+      "mean_nvml_mem_bw_pct": 37.38,
+      "mean_net_goodput_gbps": 99.34,
+      "mean_tcp_rtt_us": 23.17,
+      "mean_tcp_rttvar_us": 2.77,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 0.2857,
+      "mean_net_stall_ms": 0.1
+    },
+    "S2_GPU_VRAM_SATURATION": {
+      "count": 30,
+      "ttft_p50_ms": 467.66,
+      "ttft_p95_ms": 473.71,
+      "tpot_p50_ms": 41.18,
+      "tpot_p95_ms": 41.2,
+      "itl_p95_median_ms": 41.22,
+      "e2e_p50_ms": 1250.29,
+      "prefill_gpu_p50_ms": 386.59,
+      "kv_net_transfer_p50_ms": 40.71,
+      "decode_total_p50_ms": 823.92,
+      "mean_nvml_power_w": 364.42,
+      "mean_nvml_gpu_util_pct": 98.12,
+      "mean_nvml_mem_bw_pct": 76.13,
+      "mean_net_goodput_gbps": 97.96,
+      "mean_tcp_rtt_us": 23.63,
+      "mean_tcp_rttvar_us": 2.67,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 0.291,
+      "mean_net_stall_ms": 0.1
+    },
+    "S3_NET_BW_THROTTLE": {
+      "count": 30,
+      "ttft_p50_ms": 538.5,
+      "ttft_p95_ms": 539.0,
+      "tpot_p50_ms": 14.17,
+      "tpot_p95_ms": 14.17,
+      "itl_p95_median_ms": 14.19,
+      "e2e_p50_ms": 807.69,
+      "prefill_gpu_p50_ms": 260.33,
+      "kv_net_transfer_p50_ms": 263.78,
+      "decode_total_p50_ms": 283.58,
+      "mean_nvml_power_w": 343.92,
+      "mean_nvml_gpu_util_pct": 66.78,
+      "mean_nvml_mem_bw_pct": 33.72,
+      "mean_net_goodput_gbps": 9.6,
+      "mean_tcp_rtt_us": 46.47,
+      "mean_tcp_rttvar_us": 15.9,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 0.045,
+      "mean_net_stall_ms": 0.03
+    },
+    "S4_NET_LOSS_JITTER": {
+      "count": 30,
+      "ttft_p50_ms": 497.59,
+      "ttft_p95_ms": 513.79,
+      "tpot_p50_ms": 14.17,
+      "tpot_p95_ms": 14.18,
+      "itl_p95_median_ms": 14.19,
+      "e2e_p50_ms": 766.78,
+      "prefill_gpu_p50_ms": 260.07,
+      "kv_net_transfer_p50_ms": 222.95,
+      "decode_total_p50_ms": 283.59,
+      "mean_nvml_power_w": 355.71,
+      "mean_nvml_gpu_util_pct": 69.55,
+      "mean_nvml_mem_bw_pct": 34.37,
+      "mean_net_goodput_gbps": 11.52,
+      "mean_tcp_rtt_us": 27.07,
+      "mean_tcp_rttvar_us": 3.57,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 26.5774,
+      "mean_net_stall_ms": 184.08
+    },
+    "S5_COMPOUND_NET_COMPUTE": {
+      "count": 30,
+      "ttft_p50_ms": 693.89,
+      "ttft_p95_ms": 697.61,
+      "tpot_p50_ms": 41.18,
+      "tpot_p95_ms": 41.2,
+      "itl_p95_median_ms": 41.22,
+      "e2e_p50_ms": 1476.19,
+      "prefill_gpu_p50_ms": 385.07,
+      "kv_net_transfer_p50_ms": 268.27,
+      "decode_total_p50_ms": 823.98,
+      "mean_nvml_power_w": 335.96,
+      "mean_nvml_gpu_util_pct": 93.55,
+      "mean_nvml_mem_bw_pct": 74.36,
+      "mean_net_goodput_gbps": 9.6,
+      "mean_tcp_rtt_us": 46.43,
+      "mean_tcp_rttvar_us": 16.1,
+      "total_tcp_retrans": 0,
+      "mean_chunk_iat_cv": 0.0601,
+      "mean_net_stall_ms": 0.09
+    }
+  },
+  "diagnostic_disentanglement": {
+    "thresholds": {
+      "base_ttft_ms": 309.75,
+      "base_tpot_ms": 13.7,
+      "base_goodput_gbps": 99.1,
+      "pwr_hi_thresh_w": 503.11,
+      "mem_hi_thresh_pct": 60.96,
+      "gp_low_thresh_gbps": 59.46
+    },
+    "e2e_latency_only": {
+      "accuracy_6class_pct": 50.0,
+      "plane_disentangle_acc_pct": 83.33,
+      "per_class_recall_pct": {
+        "S0_NOMINAL": 100.0,
+        "S1_GPU_SM_CONTENTION": 100.0,
+        "S2_GPU_VRAM_SATURATION": 0.0,
+        "S3_NET_BW_THROTTLE": 0.0,
+        "S4_NET_LOSS_JITTER": 100.0,
+        "S5_COMPOUND_NET_COMPUTE": 0.0
+      },
+      "confusion_matrix": {
+        "S0_NOMINAL": {
+          "S0_NOMINAL": 30,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S1_GPU_SM_CONTENTION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 30,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S2_GPU_VRAM_SATURATION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 30,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S3_NET_BW_THROTTLE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 30,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S4_NET_LOSS_JITTER": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 30,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S5_COMPOUND_NET_COMPUTE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 30,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        }
+      }
+    },
+    "compute_nvml_only": {
+      "accuracy_6class_pct": 66.67,
+      "plane_disentangle_acc_pct": 83.33,
+      "per_class_recall_pct": {
+        "S0_NOMINAL": 100.0,
+        "S1_GPU_SM_CONTENTION": 100.0,
+        "S2_GPU_VRAM_SATURATION": 100.0,
+        "S3_NET_BW_THROTTLE": 100.0,
+        "S4_NET_LOSS_JITTER": 0.0,
+        "S5_COMPOUND_NET_COMPUTE": 0.0
+      },
+      "confusion_matrix": {
+        "S0_NOMINAL": {
+          "S0_NOMINAL": 30,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S1_GPU_SM_CONTENTION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 30,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S2_GPU_VRAM_SATURATION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 30,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S3_NET_BW_THROTTLE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 30,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S4_NET_LOSS_JITTER": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 30,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S5_COMPOUND_NET_COMPUTE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 30,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        }
+      }
+    },
+    "cross_layer_cn_sentinel": {
+      "accuracy_6class_pct": 100.0,
+      "plane_disentangle_acc_pct": 100.0,
+      "per_class_recall_pct": {
+        "S0_NOMINAL": 100.0,
+        "S1_GPU_SM_CONTENTION": 100.0,
+        "S2_GPU_VRAM_SATURATION": 100.0,
+        "S3_NET_BW_THROTTLE": 100.0,
+        "S4_NET_LOSS_JITTER": 100.0,
+        "S5_COMPOUND_NET_COMPUTE": 100.0
+      },
+      "confusion_matrix": {
+        "S0_NOMINAL": {
+          "S0_NOMINAL": 30,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S1_GPU_SM_CONTENTION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 30,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S2_GPU_VRAM_SATURATION": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 30,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S3_NET_BW_THROTTLE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 30,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S4_NET_LOSS_JITTER": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 30,
+          "S5_COMPOUND_NET_COMPUTE": 0
+        },
+        "S5_COMPOUND_NET_COMPUTE": {
+          "S0_NOMINAL": 0,
+          "S1_GPU_SM_CONTENTION": 0,
+          "S2_GPU_VRAM_SATURATION": 0,
+          "S3_NET_BW_THROTTLE": 0,
+          "S4_NET_LOSS_JITTER": 0,
+          "S5_COMPOUND_NET_COMPUTE": 30
+        }
+      },
+      "cross_val_5fold_6class_acc_pct": 100.0,
+      "nominal_only_calibrated_6class_acc_pct": 100.0
+    }
+  },
+  "fp8_wire_compression_sweep": [
+    {
+      "link_capacity_label": "Unthrottled",
+      "link_capacity_gbps": 62.16,
+      "bf16_payload_mb": 301.99,
+      "fp8_payload_mb": 150.99,
+      "bf16_kv_e2e_ms": 38.87,
+      "fp8_kv_e2e_ms": 24.26,
+      "fp8_quant_dequant_gpu_ms": 4.712,
+      "wire_latency_reduction_pct": 37.59,
+      "speedup_ratio": 1.602
+    },
+    {
+      "link_capacity_label": "16.0Gbps",
+      "link_capacity_gbps": 16.0,
+      "bf16_payload_mb": 301.99,
+      "fp8_payload_mb": 150.99,
+      "bf16_kv_e2e_ms": 162.39,
+      "fp8_kv_e2e_ms": 86.15,
+      "fp8_quant_dequant_gpu_ms": 4.722,
+      "wire_latency_reduction_pct": 46.95,
+      "speedup_ratio": 1.885
+    },
+    {
+      "link_capacity_label": "9.6Gbps",
+      "link_capacity_gbps": 9.6,
+      "bf16_payload_mb": 301.99,
+      "fp8_payload_mb": 150.99,
+      "bf16_kv_e2e_ms": 263.09,
+      "fp8_kv_e2e_ms": 136.5,
+      "fp8_quant_dequant_gpu_ms": 4.728,
+      "wire_latency_reduction_pct": 48.12,
+      "speedup_ratio": 1.927
+    },
+    {
+      "link_capacity_label": "4.8Gbps",
+      "link_capacity_gbps": 4.8,
+      "bf16_payload_mb": 301.99,
+      "fp8_payload_mb": 150.99,
+      "bf16_kv_e2e_ms": 514.92,
+      "fp8_kv_e2e_ms": 262.47,
+      "fp8_quant_dequant_gpu_ms": 4.736,
+      "wire_latency_reduction_pct": 49.03,
+      "speedup_ratio": 1.962
+    },
+    {
+      "link_capacity_label": "2.4Gbps",
+      "link_capacity_gbps": 2.4,
+      "bf16_payload_mb": 301.99,
+      "fp8_payload_mb": 150.99,
+      "bf16_kv_e2e_ms": 1018.24,
+      "fp8_kv_e2e_ms": 514.14,
+      "fp8_quant_dequant_gpu_ms": 4.739,
+      "wire_latency_reduction_pct": 49.51,
+      "speedup_ratio": 1.98
+    }
+  ]
+}

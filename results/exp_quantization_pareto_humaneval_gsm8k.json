@@ -1,0 +1,48 @@
+{
+  "gpu_name": "NVIDIA L4",
+  "benchmarks": [
+    "openai/openai_humaneval (N=164 full)",
+    "openai/gsm8k (N=200 test)"
+  ],
+  "pareto_points": [
+    {
+      "variant": "BF16_8B",
+      "model_repo": "Qwen/Qwen3-8B",
+      "humaneval_n": 164,
+      "humaneval_pass_at_1_pct": 81.1,
+      "gsm8k_n": 200,
+      "gsm8k_exact_match_pct": 93.0,
+      "c1_decode_tok_per_s": 16.4,
+      "c1_tpot_p50_ms": 60.0,
+      "c32_throughput_tok_per_s": 299.41,
+      "c32_ttft_p50_ms": 733.8,
+      "engine_vram_gib": 19.3
+    },
+    {
+      "variant": "FP8_W8A8_8B",
+      "model_repo": "Qwen/Qwen3-8B-FP8",
+      "humaneval_n": 164,
+      "humaneval_pass_at_1_pct": 79.88,
+      "gsm8k_n": 200,
+      "gsm8k_exact_match_pct": 92.5,
+      "c1_decode_tok_per_s": 28.94,
+      "c1_tpot_p50_ms": 33.78,
+      "c32_throughput_tok_per_s": 480.52,
+      "c32_ttft_p50_ms": 918.41,
+      "engine_vram_gib": 19.34
+    },
+    {
+      "variant": "AWQ_INT4_8B",
+      "model_repo": "Qwen/Qwen3-8B-AWQ",
+      "humaneval_n": 164,
+      "humaneval_pass_at_1_pct": 82.93,
+      "gsm8k_n": 200,
+      "gsm8k_exact_match_pct": 92.0,
+      "c1_decode_tok_per_s": 46.5,
+      "c1_tpot_p50_ms": 21.08,
+      "c32_throughput_tok_per_s": 686.7,
+      "c32_ttft_p50_ms": 347.04,
+      "engine_vram_gib": 19.29
+    }
+  ]
+}

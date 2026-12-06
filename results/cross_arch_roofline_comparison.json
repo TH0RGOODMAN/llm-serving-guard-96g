@@ -1,0 +1,75 @@
+{
+  "note": "Cross-architecture GPU Roofline comparison separating vendor datasheet theoretical peak bandwidth from empirical intra-GPU copy bandwidth and @triton.jit steady-state off-chip streaming bandwidth.",
+  "empirical_gpus": [
+    {
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "architecture": "NVIDIA Blackwell (SM 12.0, 188 SMs)",
+      "measurement_source": "empirical_measured",
+      "vram_gib": 94.97,
+      "mem_type": "96 GB GDDR7 (ECC, 512-bit @ 28 Gbps)",
+      "datasheet_theoretical_bw_gbps": 1792.0,
+      "empirical_copy_bw_gbps": 1461.9,
+      "copy_pct_of_datasheet": 81.58,
+      "triton_rmsnorm_offchip_bw_gbps": 1522.8,
+      "triton_pct_of_datasheet": 84.98,
+      "triton_l2_boosted_bw_gbps": 2450.5,
+      "pcie_h2d_gbps": 56.9,
+      "bf16_or_fp16_gemm_tflops": 408.67,
+      "fp8_e4m3_gemm_tflops": null,
+      "roofline_ridge_flop_per_byte": 279.55,
+      "qwen3_32b_bf16_c1_ceiling_datasheet_tok_s": 27.36,
+      "qwen3_32b_bf16_c1_ceiling_copy_bw_tok_s": 22.32,
+      "qwen3_32b_bf16_observed_c1_tok_s": 21.19,
+      "mbu_vs_datasheet_pct": 77.45,
+      "mbu_vs_copy_ceiling_pct": 94.94
+    },
+    {
+      "gpu_name": "NVIDIA L4",
+      "architecture": "NVIDIA Ada Lovelace (SM 8.9, 58 SMs)",
+      "measurement_source": "empirical_measured",
+      "vram_gib": 22.03,
+      "mem_type": "24 GB GDDR6 (ECC, 192-bit)",
+      "datasheet_theoretical_bw_gbps": 300.0,
+      "empirical_copy_bw_gbps": 237.75,
+      "copy_pct_of_datasheet": 79.25,
+      "triton_rmsnorm_offchip_bw_gbps": 235.11,
+      "triton_pct_of_datasheet": 78.37,
+      "pcie_h2d_gbps": 12.35,
+      "bf16_or_fp16_gemm_tflops": 59.38,
+      "fp8_e4m3_gemm_tflops": 102.0,
+      "fp8_over_bf16_gemm_speedup": 1.72,
+      "roofline_ridge_flop_per_byte": 249.76,
+      "perfetto_trace_file": "profiler_traces/l4_24gb_qwen3_gqa_triton_perfetto_trace.json.gz"
+    },
+    {
+      "gpu_name": "Tesla T4",
+      "architecture": "NVIDIA Turing (SM 7.5, 40 SMs)",
+      "measurement_source": "empirical_measured",
+      "vram_gib": 14.56,
+      "mem_type": "16 GB GDDR6 (ECC, 256-bit)",
+      "datasheet_theoretical_bw_gbps": 320.0,
+      "empirical_copy_bw_gbps": 232.37,
+      "copy_pct_of_datasheet": 72.62,
+      "triton_rmsnorm_offchip_bw_gbps": 232.6,
+      "triton_pct_of_datasheet": 72.69,
+      "pcie_h2d_gbps": 12.35,
+      "bf16_or_fp16_gemm_tflops": 23.97,
+      "fp8_e4m3_gemm_tflops": 0.0,
+      "roofline_ridge_flop_per_byte": 103.15,
+      "perfetto_trace_file": "profiler_traces/t4_16gb_gddr6_qwen3_gqa_triton_perfetto_trace.json.gz"
+    }
+  ],
+  "datasheet_reference_baselines": [
+    {
+      "gpu_name": "NVIDIA H100 SXM5 80GB",
+      "architecture": "NVIDIA Hopper (SM 9.0, 132 SMs)",
+      "measurement_source": "nvidia_datasheet_reference",
+      "mem_type": "80 GB HBM3 (5120-bit)",
+      "datasheet_theoretical_bw_gbps": 3350.0,
+      "datasheet_bf16_dense_tflops": 989.5,
+      "datasheet_fp8_dense_tflops": 1978.9,
+      "datasheet_ridge_bf16_flop_per_byte": 295.37,
+      "qwen3_32b_bf16_c1_ceiling_datasheet_tok_s": 51.15
+    }
+  ]
+}

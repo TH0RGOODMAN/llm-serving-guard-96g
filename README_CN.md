@@ -11,8 +11,8 @@
 ## 核心实测结论速览
 
 1. **Roofline 第一性原理标定（`src/hw_roofline_probe.py`）**：
-   - 实测 GDDR7 显存内部读写带宽 **`1,461.9 GB/s`**，主机锁页内存 PCIe 双向带宽 **`56.9 / 56.6 GB/s`**（相差 **`25.7 倍`**，量化解释 KV 跨层换出卡顿根源），BF16 矩阵峰值算力 **`408.67 TFLOPS`**（算术强度拐点 **`279.55 FLOPs/Byte`**）。
-   - 单并发（`C=1`）解码理论带宽上限为 `22.32 tok/s`，`vLLM 0.34.0` 实测达 **`21.19 tok/s`**（**模型带宽利用率 MBU = `94.9%`（约 `95%`）**）；并发扩展至 `C=48` 时总吞吐提升 **`31.3 倍`**至 **`664.4 tok/s`**，并在 `C=32` 精准观测到 **`608W` 物理功耗墙拐点**。
+   - 严格区分显卡规格书**标称理论峰值带宽 `1,792.0 GB/s`**（`512-bit × 28 Gbps`，对应 `Qwen3-32B` 单流极限 `27.36 tok/s`）与 **`cudaMemcpyD2D` 实测显存内部拷贝上限 `1,461.9 GB/s`**（达标称峰值 `81.6%`），主机锁页内存 PCIe 双向带宽 **`56.9 / 56.6 GB/s`**（相差 **`25.7 倍`**，量化解释 KV 跨层换出卡顿根源），BF16 矩阵峰值算力 **`408.67 TFLOPS`**（算术强度拐点 **`279.55 FLOPs/Byte`**）。
+   - `vLLM 0.34.0` 单并发（`C=1`）实测达 **`21.19 tok/s`**（占实测拷贝天花板 `22.32 tok/s` 的 **`94.9%`**、占规格书理论峰值带宽的 **`77.5%` MBU**）；并发扩展至 `C=48` 时总吞吐提升 **`31.3 倍`**至 **`664.4 tok/s`**，并在 `C=32` 精准观测到 **`608W` 物理功耗墙拐点**。
 2. **三组独立随机种子消融对比（`Seeds = 42, 43, 44`）**：
    - 在受限高密度 KV 池（`17,600` 词元）混跑 **10 条突发长文档请求（输入约 3,800 词元）+ 28 条交互短查询（输入约 160 词元，SLO：`TTFT ≤ 1.5s`）** 场景下：
    - **原生 `Direct vLLM`**：短查询 SLO 达标率暴跌至 **`25.0%`**，P95 首字延迟劣化至 **`3,483.1 ms`**；
@@ -50,6 +50,20 @@ python src/demo_local.py
   ![图4](./figures/fig4_fp8_and_preemption_defense.png)
 - **图 5：Triton 单遍融合 RMSNorm 带宽曲线与 `torch.profiler` Prefill/Decode 核函数拆解**  
   ![图5](./figures/fig5_triton_and_kernel_profile.png)
+- **图 6（v1.1 扩展）：`vLLM` vs `SGLang (RadixAttention)`、HumanEval/GSM8K 量化帕累托、投机采样工况与 PD 分离式 `FP8` KV 跨网传输**  
+  ![图6](./figures/fig6_industrial_pareto_and_engines.png)
+
+---
+
+## v1.1 工业推理扩展实测摘要（跨架构 Roofline / 引擎对标 / 量化帕累托 / 投机采样 / PD 分离）
+
+详见 `src/run_industrial_suite_v1_1.py`、`src/pd_disagg_kv_bench.py` 与工程说明 [`docs/pd_disaggregation_and_fp8_kv_engineering.md`](./docs/pd_disaggregation_and_fp8_kv_engineering.md)：
+
+1. **三代 GPU 架构对比与原生 Perfetto 火焰图归档（`results/cross_arch_roofline_comparison.json`、`results/profiler_traces/*.json.gz`）**：对比 `Blackwell G4 96GB`（标称 `1,792 GB/s` / 拷贝 `1,461.9 GB/s` / Triton 片外 `1,522.8 GB/s`）、`Ada L4 24GB`（标称 `300 GB/s` / 拷贝 `237.8 GB/s` / Triton `235.1 GB/s` 达拷贝上限 `98.9%`；原生 `FP8 e4m3fn` Tensor Core 达 **`102.0 TFLOPS`**，较 `BF16` `59.4 TFLOPS` 提速 **`1.72×`**）与 `Turing T4 16GB`，永久保存原始 `.json.gz` 核函数追踪文件。
+2. **纯净 Python 3.12 `vLLM 0.34.0` vs `SGLang 1.0.0 (RadixAttention)`（`Qwen3-8B` BF16，`L4`）**：共享长前缀多轮 RAG（`C=16`）下，`SGLang` 将 P50 首字延迟由无前缀缓存 `vLLM` 的 `12,794.4 ms` 压缩 **`38.4×`** 至 **`333.4 ms`**（较 `vLLM APC` 的 `490.3 ms` 再降 **`32.0%`**），非共享 `C=32` 批处理吞吐达 **`257.4 tok/s`**。
+3. **权威数据集量化精度—吞吐帕累托（`HumanEval N=164` 全集沙箱执行 & `GSM8K N=200`，`Qwen3-8B`）**：`BF16`（`81.10%` / `93.00%`，`C=1` `16.4 tok/s`，`C=32` `299.4 tok/s`）→ 原生 `FP8 W8A8 + FP8 KV`（`79.88%` / `92.50%`，单流提速 **`1.76×`** 至 `28.9 tok/s`、`C=32` 提速 **`1.60×`** 至 `480.5 tok/s`）→ `AWQ Marlin INT4`（`82.93%` / `92.00%`，单流提速 **`2.84×`** 至 `46.5 tok/s`、`C=32` 提速 **`2.29×`** 至 `686.7 tok/s`）。
+4. **投机采样（Speculative Decoding）双工况对比（`results/exp_speculative_decoding_crossover.json`）**：高接受率增量代码维护下 `Qwen3-8B + ngram(k=5)` 在 `C=1` 实现 **`4.39×`** 吞吐提速（`16.65 → 73.17 tok/s`，TPOT `59.97 → 13.14 ms`），随并发升至 `C=32` 受验证算力挤压收敛至 `2.95×`；低接受率重写场景在 `C=1..32` 陷入 `<1.0×` 冗余验证损耗（`0.98× → 0.67×`）。
+5. **Prefill–Decode (PD) 分离架构 `FP8` KV 在线传输压缩（`96GB Blackwell`）**：`Qwen3-8B` 跨节点 KV 载荷减半（`301.99 → 150.99 MB`，余弦相似度 `0.99965`），端到端传输提速 **`1.60×～1.98×`**，融合 NVML + `TCP_INFO` 将 180 条轨迹六工况瓶颈归因准确率由 `50.0%` 提升至 **`100.0%`**。
 
 ---
 

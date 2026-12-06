@@ -34,4 +34,7 @@ jobs:
         run: python src/demo_local.py
 
       - name: Verify deterministic figure generation from empirical traces
-        run: python src/make_figures.py --results-dir ./results --figures-dir ./figures
+        run: |
+          python src/make_figures.py --results-dir ./results --figures-dir ./figures
+          python src/make_figures_v1_1.py --results-dir ./results --figures-dir ./figures
+          python src/pd_disagg_kv_bench.py

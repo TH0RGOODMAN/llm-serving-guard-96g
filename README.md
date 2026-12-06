@@ -12,7 +12,7 @@
 **SLO-Guard** is a lightweight (`~260 LoC`), non-intrusive async OpenAI-compatible reverse proxy that protects interactive Service-Level Objectives (**SLO**) in high-density Large Language Model (LLM) serving without patching engine internals. Benchmarked on a single **NVIDIA RTX PRO 6000 Blackwell Server Edition (`96 GB` GDDR7, `SM 12.0`, `600W` TDP)** serving unquantized **`Qwen/Qwen3-32B` (`BF16`, `~65.5 GB` weights)**, this repository combines first-principles **Roofline calibration**, **Blackwell native `FP8` KV cache evaluation**, and **3-seed mixed-burst ablation studies**.
 
 ### Headline Empirical Results
-- **First-Principles Roofline Verification**: Measured `1,461.9 GB/s` GDDR7 intra-GPU bandwidth (`25.7×` faster than `56.9 GB/s` PCIe H2D) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream decode (`21.19 tok/s`) achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** against the `22.32 tok/s` physical ceiling, scaling `31.3×` to **`664.4 tok/s`** at `C=48`.
+- **First-Principles Roofline Verification (Blackwell `96GB GDDR7` + Cross-Gen `Ada L4 24GB` / `Turing T4`)**: Distinguishes NVIDIA RTX PRO 6000 Blackwell's **`1,792.0 GB/s` datasheet theoretical pin bandwidth** (`512-bit × 28 Gbps`, `27.36 tok/s` datasheet ceiling) from **`1,461.9 GB/s` empirical `cudaMemcpyD2D` copy bandwidth** (`81.6%` of datasheet, `25.7×` faster than `56.9 GB/s` PCIe H2D, `22.32 tok/s` copy ceiling) and `408.67 TFLOPS` BF16 GEMM (`279.55 FLOPs/Byte` ridge point); `vLLM` single-stream `Qwen3-32B` decode (`21.19 tok/s`) achieves **`94.9%` of the empirical copy ceiling (`77.5%` datasheet MBU)** and scales `31.3×` to **`664.4 tok/s`** at `C=48`. Cross-architecture calibration on **NVIDIA L4 (`SM 8.9`, `24 GB`)** verifies **`102.0 TFLOPS` native `FP8 e4m3fn` Tensor-Core GEMM (`1.72×` over `59.38 TFLOPS` BF16)** with permanent gzipped Perfetto Chrome Traces (`results/profiler_traces/*.json.gz`).
 - **22.4× Tail-TTFT Reduction & Zero Job Drops (3 Random Seeds)**: Under bursty mixed workloads (`10 × 3.8K-tok` heavy RAG prefills + `28 × 160-tok` interactive queries), native `vLLM` suffers Head-of-Line starvation (`25.0%` short-query SLO attainment, `3,483.1 ms` P95 TTFT), while static throttling (`Dual-Lane Only`) causes `20%` heavy-job queue timeouts. **SLO-Guard** achieves **`100.0%` short-query SLO (`155.8 ms` P95 TTFT)** and **`100.0%` heavy-job completion** while cutting gated burst drain time by **`23.1%`** vs. static `Dual-Lane Only` (`62.0s → 47.7s`).
 - **Blackwell SM120 Native `FP8` KV Synergy**: Enabling `--kv-cache-dtype fp8` expands the 92%-VRAM KV pool by **`1.88×`** (`92,160 → 173,056` tokens), lifts `C=48` throughput to **`674.1 tok/s`**, and halves concurrent long-decode KV footprint (`30.06% → 15.01%`).
 - **Custom `@triton.jit` Fused RMSNorm & `torch.profiler` CUDA Breakdown**: Single-pass register-resident Triton `RMSNorm` (`D = 5120`) delivers **`7.31×–10.54×` speedup** over unfused Eager PyTorch (`1.06×–1.65×` over `torch.compile`), sustaining **`1,522.8 GB/s` off-chip GDDR7 bandwidth** (`N=32K`, `671.1 MB` round-trip I/O / `335.5 MB` per tensor `> 128 MB` L2) and **`2,450.5 GB/s` L2-boosted bandwidth** (`N=2K`, `42.0 MB` I/O); leaf CUDA profiling (`ProfilerActivity.CUDA`) confirms the transition from `cutlass` Tensor-Core GEMM (`84.1%` in Prefill) to memory-bound `cublasGemv`/small-M linear projection (`93.8%–96.6%` at `B=1`) and `flash_fwd_splitkv` KV reads (`15.2%` at `B=32`), while Triton cuts Norm/Activation CUDA time by **`62.4%–69.7%`**.
@@ -49,11 +49,11 @@ python src/demo_local.py
 
 | Physical Metric | Measured Value | Systems Implication |
 | :--- | :---: | :--- |
-| **GPU Architecture** | NVIDIA RTX PRO 6000 Blackwell (`SM 12.0`, 188 SMs) | `97,887 MiB` GDDR7 (`600 W` TDP) |
-| **GDDR7 Intra-GPU Copy Bandwidth** | **`1,461.90 GB/s`** | Theoretical `Qwen3-32B` (`65.5 GB` BF16) `Batch=1` ceiling = **`22.32 tok/s`** |
+| **GPU Architecture** | NVIDIA RTX PRO 6000 Blackwell (`SM 12.0`, 188 SMs) | `97,887 MiB` GDDR7 (`600 W` TDP, `512-bit @ 28 Gbps`) |
+| **Datasheet Theoretical Peak vs. Empirical Copy BW** | **`1,792.0 GB/s` (Spec) / `1,461.90 GB/s` (`cudaMemcpyD2D`)** | `Qwen3-32B` (`65.5 GB`) `B=1` ceiling: **`27.36 tok/s` (Spec) / `22.32 tok/s` (Copy)** |
 | **PCIe Pinned Transfer Bandwidth** | **`56.90 GB/s` (H2D) / `56.56 GB/s` (D2H)** | `25.7×` slower than GDDR7 — explains CPU KV-swap latency cliff |
 | **BF16 Tensor Core GEMM Peak** | **`408.67 TFLOPS`** | Empirical Roofline Ridge Point = **`279.55 FLOPs/Byte`** |
-| **Observed `vLLM 0.34.0` `C=1` Decode** | **`21.19 tok/s`** (`TPOT = 47.0 ms`) | Achieves **`94.9%` (`~95%`) Model Bandwidth Utilization (MBU)** |
+| **Observed `vLLM 0.34.0` `C=1` Decode** | **`21.19 tok/s`** (`TPOT = 47.0 ms`) | **`94.9%` of empirical copy ceiling (`77.5%` of `1,792 GB/s` datasheet MBU)** |
 
 ![Concurrency Scaling & KV/Power Profile](./figures/fig1_scaling_and_memory.png)
 
@@ -111,7 +111,30 @@ To connect macro-level Roofline curves with micro-level GPU execution on `SM 12.
 
 ---
 
-## 5. Engineering Boundaries & Reproduction
+## 5. v1.1 Industrial Extensions: Engine Comparison, Quantization Pareto, Speculative Decoding & PD Disaggregation
+
+To complement single-node QoS gating with production engine/precision/disaggregation trade-offs (`src/run_industrial_suite_v1_1.py`, `src/pd_disagg_kv_bench.py`, and [`docs/pd_disaggregation_and_fp8_kv_engineering.md`](./docs/pd_disaggregation_and_fp8_kv_engineering.md)):
+
+![Industrial Extensions v1.1](./figures/fig6_industrial_pareto_and_engines.png)
+
+1. **Cross-Architecture Roofline & Archived Perfetto CUDA Traces (`results/cross_arch_roofline_comparison.json`, `results/profiler_traces/*.json.gz`)**:
+   - **RTX PRO 6000 Blackwell (`SM 12.0`, `96GB GDDR7`)**: `1,792.0 GB/s` datasheet peak vs. `1,461.9 GB/s` D2D copy (`81.6%`) and `1,522.8 GB/s` Triton off-chip streaming (`85.0%` of datasheet; `2,450.5 GB/s` L2-resident), `408.67 TFLOPS` BF16.
+   - **NVIDIA L4 (`SM 8.9` Ada, `24GB GDDR6`)**: `300.0 GB/s` datasheet vs. `237.75 GB/s` copy (`79.3%`) and **`235.11 GB/s` Triton `RMSNorm` (`98.9%` of copy BW, `9.01×` vs. Eager)**; native `FP8 e4m3fn` Tensor-Core GEMM reaches **`102.00 TFLOPS` (`1.72×` over `59.38 TFLOPS` BF16)**.
+   - **Tesla T4 (`SM 7.5` Turing, `16GB GDDR6`)**: `320.0 GB/s` datasheet vs. `232.37 GB/s` copy (`72.6%`) and `232.60 GB/s` Triton FP16 `RMSNorm` (`8.94×` vs. Eager), `23.97 TFLOPS` FP16. Raw Perfetto traces (`l4_24gb_*.json.gz`, `t4_16gb_*.json.gz`) are permanently archived for `ui.perfetto.dev` inspection.
+2. **Clean Python 3.12.15 `vLLM 0.34.0` vs. `SGLang 1.0.0 (RadixAttention)` (`Qwen/Qwen3-8B` BF16 on `L4`, `results/exp_vllm_vs_sglang_radix.json`)**:
+   - **Shared-Prefix Multi-Turn RAG (`C=16`, 32 queries)**: `vLLM (No APC)` requires `12,794.4 ms` P50 TTFT (`52.8 tok/s`); `vLLM (APC Enabled)` drops P50 TTFT **`26.1×`** to `490.3 ms` (`200.1 tok/s`); **`SGLang (RadixAttention + Overlap Scheduler)`** drops P50 TTFT **`38.4×`** to **`333.4 ms` (`32.0%` lower TTFT than `vLLM APC`)** at **`210.0 tok/s`**, and reaches **`257.4 tok/s`** on unique-prefix `C=32` batching (`-21.5%` P50 TTFT vs. `vLLM APC`).
+3. **Authoritative Quantization Accuracy–Throughput Pareto (`HumanEval N=164` Full & `GSM8K N=200`, `Qwen3-8B` on `L4`, `results/exp_quantization_pareto_humaneval_gsm8k.json`)**:
+   - **`BF16` (`Qwen/Qwen3-8B`)**: HumanEval **`81.10%`**, GSM8K **`93.00%`** | `C=1`: `16.40 tok/s` (`60.0 ms` TPOT) | `C=32`: `299.4 tok/s`.
+   - **`Native FP8 W8A8 + FP8 KV` (`Qwen/Qwen3-8B-FP8`)**: HumanEval **`79.88%`** (`-1.22%`), GSM8K **`92.50%`** (`-0.50%`) | `C=1`: **`28.94 tok/s` (`1.76×`)** | `C=32`: **`480.5 tok/s` (`1.60×`)**.
+   - **`AWQ Marlin INT4` (`Qwen/Qwen3-8B-AWQ`)**: HumanEval **`82.93%`**, GSM8K **`92.00%`** (`-1.00%`) | `C=1`: **`46.50 tok/s` (`2.84×`)** | `C=32`: **`686.7 tok/s` (`2.29×`)**.
+4. **Speculative Decoding Regimes & Compute Compression (`results/exp_speculative_decoding_crossover.json`)**:
+   - On high-acceptance code maintenance (`Qwen3-8B` BF16 + `ngram k=5`, measured via exact `include_usage` token counts), speculative decoding accelerates `C=1` decode by **`4.39×` (`16.65 → 73.17 tok/s`, TPOT `59.97 → 13.14 ms`)**, compressing to **`2.95×` at `C=32`** (`436.7 → 1,289.6 tok/s`) as multi-token verification pushes Tensor Cores toward the Roofline ridge; conversely, low-acceptance rewrites (`~15%` match) incur immediate `<1.0×` compute penalties (`0.98×` at `C=1` → `0.67×` at `C=32`), and eager `Qwen3-0.6B` draft execution on a fast `4B` target (`0.57×`) highlights draft kernel-launch overhead when `T_draft_launch ≈ T_target`.
+5. **Prefill–Decode (PD) Disaggregated `FP8` KV Transport (`96GB Blackwell`, `src/pd_disagg_kv_bench.py`)**:
+   - Compresses 36-layer `Qwen3-8B` (`2,048`-tok) KV blocks **`2.0×`** (`301.99 → 150.99 MB`, `0.99965` cosine similarity, `~4.7 ms` GPU cast+dequant), yielding **`1.60×` unthrottled (`26.9 → 16.8 ms`) to `1.98×` (`1,011 → 510 ms` at `2.4 Gbps`)** end-to-end transfer speedup, while fusing NVML + Linux `TCP_INFO` lifts 6-regime compute-vs-network bottleneck attribution from `50.0%` (latency-only) to **`100.0%`** across `180` traces.
+
+---
+
+## 6. Engineering Boundaries & Reproduction
 
 - **Design Scope**: `SLO-Guard` intentionally operates as an engine-agnostic OpenAI HTTP/SSE proxy (`~1 ms` forwarding overhead) rather than patching internal scheduler C++/Python loops. Character-based token estimation keeps event-loop latency negligible; strict-schema tasks (e.g., non-truncatable JSON/code generation) should disable `max_tokens` clamping (`--disable-degradation`) and route heavy overflow to a dedicated batch replica.
 

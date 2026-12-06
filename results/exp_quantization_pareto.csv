@@ -1,0 +1,4 @@
+variant,model_repo,humaneval_n,humaneval_pass_at_1_pct,gsm8k_n,gsm8k_exact_match_pct,c1_decode_tok_per_s,c1_tpot_p50_ms,c32_throughput_tok_per_s,c32_ttft_p50_ms,engine_vram_gib
+BF16_8B,Qwen/Qwen3-8B,164,81.1,200,93.0,16.4,60.0,299.41,733.8,19.3
+FP8_W8A8_8B,Qwen/Qwen3-8B-FP8,164,79.88,200,92.5,28.94,33.78,480.52,918.41,19.34
+AWQ_INT4_8B,Qwen/Qwen3-8B-AWQ,164,82.93,200,92.0,46.5,21.08,686.7,347.04,19.29

@@ -30,6 +30,8 @@ sys.path.insert(0, str(SRC_DIR))
 
 import slo_guard as sg  # noqa: E402
 import triton_rmsnorm_and_profiler as trp  # noqa: E402
+import pd_disagg_kv_bench as pdkv  # noqa: E402
+import run_industrial_suite_v1_1 as ris  # noqa: E402
 
 
 async def _start_ephemeral_app(app: web.Application) -> tuple[web.AppRunner, str]:
@@ -357,3 +359,88 @@ def test_empirical_results_artifacts_consistency() -> None:
         assert exp5["headline"]["max_triton_speedup_vs_eager"] >= 5.0
         assert len(exp5["triton_rmsnorm_sweep"]) >= 10
         assert len(exp5["profiler_operator_breakdown"]) == 5
+
+
+def test_pd_disaggregation_fp8_kv_benchmark_integrity() -> None:
+    pd_json = RES_DIR / "pd_disagg_fp8_kv_96g.json"
+    assert pd_json.exists()
+    rep = pdkv.summarize_saved_pd_benchmark(pd_json)
+    kv = rep["model_kv_geometry"]
+    assert kv["compression_ratio"] == 2.0
+    assert kv["fp8_cosine_similarity"] > 0.999
+    assert kv["bf16_kv_mb"] > 300.0 and kv["fp8_kv_mb"] > 150.0
+
+    sweep = rep["fp8_kv_wire_speedup_by_link"]
+    assert len(sweep) == 5
+    assert sweep[0]["speedup_ratio"] >= 1.55
+    assert sweep[-1]["speedup_ratio"] >= 1.95
+
+    acc = rep["root_cause_accuracy_6regimes_180traces"]
+    assert acc["e2e_latency_only_pct"] == 50.0
+    assert acc["nvml_plus_tcp_info_pct"] == 100.0
+
+
+def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
+    tag_h100, spec_h100 = ris.detect_gpu_tag("NVIDIA H100 80GB HBM3")
+    assert tag_h100 == "h100_80gb_hbm3" and spec_h100["theoretical_bw_gbps"] == 3350.0
+    tag_g4, spec_g4 = ris.detect_gpu_tag("NVIDIA RTX PRO 6000 Blackwell Server Edition")
+    assert tag_g4 == "blackwell_g4_96gb_gddr7" and spec_g4["theoretical_bw_gbps"] == 1792.0
+    tag_a100, _ = ris.detect_gpu_tag("NVIDIA A100-SXM4-80GB")
+    assert tag_a100 == "a100_hbm2e"
+    tag_l4, _ = ris.detect_gpu_tag("NVIDIA L4")
+    assert tag_l4 == "l4_24gb"
+
+    # GSM8K extraction edge cases: <think> blocks, commas, negative decimals, \boxed{}
+    assert ris._extract_gsm8k_number("<think>999</think>Step 1... #### 1,248") == "1248"
+    assert ris._extract_gsm8k_number("Answer is \\boxed{-42.5}.") == "-42.5"
+    assert ris._extract_gsm8k_number("No numbers here at all!") is None
+    assert ris._nums_equal("1248.0", "1248")
+    assert not ris._nums_equal("1248", None)
+
+    # HumanEval sandboxed execution: valid completion, markdown-fenced full def, syntax error, infinite loop timeout
+    prompt = "def add_two(a: int, b: int) -> int:\n"
+    tests = "def check(candidate):\n    assert candidate(2, 3) == 5\n    assert candidate(-1, 1) == 0\n"
+    assert ris._eval_humaneval_item(prompt, "    return a + b", tests, "add_two") is True
+    assert ris._eval_humaneval_item(
+        prompt, "<think>reasoning</think>```python\ndef add_two(a, b):\n    return a + b\n```", tests, "add_two"
+    ) is True
+    assert ris._eval_humaneval_item(prompt, "    return a - b", tests, "add_two") is False
+    assert ris._eval_humaneval_item(prompt, "    def broken(:", tests, "add_two") is False
+
+    trace_dir = RES_DIR / "profiler_traces"
+    if trace_dir.exists():
+        import gzip
+        gz_files = list(trace_dir.glob("*.json.gz"))
+        assert len(gz_files) >= 2
+        for gz in gz_files:
+            with gzip.open(gz, "rt", encoding="utf-8") as f:
+                payload = json.load(f)
+            assert "traceEvents" in payload and len(payload["traceEvents"]) > 20
+
+
+def test_v1_1_cross_arch_engines_pareto_and_spec_artifacts() -> None:
+    ca = json.loads((RES_DIR / "cross_arch_roofline_comparison.json").read_text(encoding="utf-8"))
+    emp = {g["gpu_name"]: g for g in ca["empirical_gpus"]}
+    assert emp["NVIDIA RTX PRO 6000 Blackwell Server Edition"]["datasheet_theoretical_bw_gbps"] == 1792.0
+    assert emp["NVIDIA RTX PRO 6000 Blackwell Server Edition"]["empirical_copy_bw_gbps"] == 1461.9
+    assert emp["NVIDIA L4"]["fp8_e4m3_gemm_tflops"] >= 100.0
+    assert emp["Tesla T4"]["empirical_copy_bw_gbps"] > 220.0
+
+    eng = json.loads((RES_DIR / "exp_vllm_vs_sglang_radix.json").read_text(encoding="utf-8"))["engines"]
+    ttft_no_apc = eng["vllm_no_prefix_cache"]["shared_prefix_rag_c16"]["ttft_p50_ms"]
+    ttft_apc = eng["vllm_apc_enabled"]["shared_prefix_rag_c16"]["ttft_p50_ms"]
+    ttft_sgl = eng["sglang_radix_attention"]["shared_prefix_rag_c16"]["ttft_p50_ms"]
+    assert ttft_sgl < ttft_apc < ttft_no_apc
+    assert (ttft_no_apc / ttft_sgl) > 30.0
+
+    qp = json.loads((RES_DIR / "exp_quantization_pareto_humaneval_gsm8k.json").read_text(encoding="utf-8"))["pareto_points"]
+    assert len(qp) == 3
+    assert all(p["humaneval_n"] == 164 and p["gsm8k_n"] == 200 for p in qp)
+    assert qp[0]["c32_throughput_tok_per_s"] < qp[1]["c32_throughput_tok_per_s"] < qp[2]["c32_throughput_tok_per_s"]
+
+    sd = json.loads((RES_DIR / "exp_speculative_decoding_crossover.json").read_text(encoding="utf-8"))
+    b_c1 = sd["modes"]["baseline_no_spec"][0]["output_tok_per_s"]
+    s_c1 = sd["modes"]["spec_ngram_k5"][0]["output_tok_per_s"]
+    assert (s_c1 / b_c1) > 4.0
+    assert "qwen3_4b_draft_0_6b_diagnostic" in sd
+

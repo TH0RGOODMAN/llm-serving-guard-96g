@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-12-06 14:14:49",
+  "gpu_tag": "t4_16gb_gddr6",
+  "gpu_name": "Tesla T4",
+  "compute_capability": "7.5",
+  "sm_count": 40,
+  "vram_gib": 14.56,
+  "datasheet_architecture": "NVIDIA Turing (SM 7.5)",
+  "datasheet_theoretical_bw_gbps": 320.0,
+  "empirical_vram_copy_bw_gbps": 232.37,
+  "copy_bw_pct_of_datasheet": 72.62,
+  "pcie_h2d_gbps": 12.35,
+  "pcie_d2h_gbps": 13.12,
+  "tensor_core_dtype": "fp16",
+  "tensor_core_gemm_tflops": 23.97,
+  "fp8_e4m3_gemm_tflops": 0.0,
+  "fp32_gemm_tflops": 4.25,
+  "roofline_ridge_flop_per_byte": 103.15,
+  "triton_rmsnorm_sweep": [
+    {
+      "num_tokens": 1,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 30.14,
+      "triton_latency_us": 6.35,
+      "triton_speedup_vs_eager": 4.75,
+      "eager_eff_gbps": 1.02,
+      "triton_eff_gbps": 4.84,
+      "triton_pct_of_copy_bw": 2.08,
+      "max_abs_diff": 0.0
+    },
+    {
+      "num_tokens": 32,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 38.14,
+      "triton_latency_us": 6.91,
+      "triton_speedup_vs_eager": 5.52,
+      "eager_eff_gbps": 17.45,
+      "triton_eff_gbps": 96.32,
+      "triton_pct_of_copy_bw": 41.45,
+      "max_abs_diff": 0.001953
+    },
+    {
+      "num_tokens": 512,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 419.9,
+      "triton_latency_us": 48.61,
+      "triton_speedup_vs_eager": 8.64,
+      "eager_eff_gbps": 25.0,
+      "triton_eff_gbps": 215.92,
+      "triton_pct_of_copy_bw": 92.92,
+      "max_abs_diff": 0.001953
+    },
+    {
+      "num_tokens": 2048,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 1639.39,
+      "triton_latency_us": 184.08,
+      "triton_speedup_vs_eager": 8.91,
+      "eager_eff_gbps": 25.59,
+      "triton_eff_gbps": 227.91,
+      "triton_pct_of_copy_bw": 98.08,
+      "max_abs_diff": 0.003906
+    },
+    {
+      "num_tokens": 8192,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 6472.51,
+      "triton_latency_us": 728.22,
+      "triton_speedup_vs_eager": 8.89,
+      "eager_eff_gbps": 25.92,
+      "triton_eff_gbps": 230.4,
+      "triton_pct_of_copy_bw": 99.15,
+      "max_abs_diff": 0.003906
+    },
+    {
+      "num_tokens": 32768,
+      "hidden_dim": 5120,
+      "dtype": "float16",
+      "eager_latency_us": 25793.82,
+      "triton_latency_us": 2885.23,
+      "triton_speedup_vs_eager": 8.94,
+      "eager_eff_gbps": 26.02,
+      "triton_eff_gbps": 232.6,
+      "triton_pct_of_copy_bw": 100.1,
+      "max_abs_diff": 0.003906
+    }
+  ],
+  "profiler_leaf_cuda_summary": {
+    "total_cuda_us": 232884.89,
+    "category_cuda_us": {
+      "GEMM_TensorCore": 203273.19,
+      "Attention_KV": 23392.3,
+      "Norm_Activation_Elem": 6219.4,
+      "Other_CUDA": 0.0
+    },
+    "category_share_pct": {
+      "GEMM_TensorCore": 87.28,
+      "Attention_KV": 10.04,
+      "Norm_Activation_Elem": 2.67,
+      "Other_CUDA": 0.0
+    },
+    "top_kernels": [
+      {
+        "name": "turing_fp16_s1688gemm_fp16_256x128_ldg8_f2f_tn",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 167460.33,
+        "calls": 10
+      },
+      {
+        "name": "fmha_cutlassF_f16_aligned_32x128_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 32, 128, 128, true, true>::Params)",
+        "category": "Attention_KV",
+        "self_cuda_us": 23392.3,
+        "calls": 10
+      },
+      {
+        "name": "turing_fp16_s1688gemm_fp16_128x64_sliced1x2_ldg8_f2f_tn",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 18712.57,
+        "calls": 20
+      },
+      {
+        "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>)",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 9983.21,
+        "calls": 24
+      },
+      {
+        "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 8, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>)",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 4043.55,
+        "calls": 4
+      }
+    ]
+  },
+  "perfetto_trace_file": "profiler_traces/t4_16gb_gddr6_qwen3_gqa_triton_perfetto_trace.json.gz",
+  "perfetto_trace_size_kb": 46.64
+}
