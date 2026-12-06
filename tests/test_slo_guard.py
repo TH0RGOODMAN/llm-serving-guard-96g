@@ -379,6 +379,45 @@ def test_pd_disaggregation_fp8_kv_benchmark_integrity() -> None:
     assert acc["e2e_latency_only_pct"] == 50.0
     assert acc["nvml_plus_tcp_info_pct"] == 100.0
 
+    # Also re-run CPU-only `evaluate_bottleneck_attribution` directly on the 180 raw CSV trace records
+    import csv as _csv
+    with open(RES_DIR / "pd_disagg_180traces.csv", encoding="utf-8") as cf:
+        raw_rows = list(_csv.DictReader(cf))
+    assert len(raw_rows) == 180
+    trace_objs = [
+        pdkv.TraceRecord(
+            req_id=int(r["req_id"]),
+            regime=r["regime"],
+            kv_dtype=r["kv_dtype"],
+            prompt_len=int(r["prompt_len"]),
+            decode_steps=int(r["decode_steps"]),
+            kv_payload_mb=float(r["kv_payload_mb"]),
+            ttft_ms=float(r["ttft_ms"]),
+            tpot_ms=float(r["tpot_ms"]),
+            itl_p95_ms=float(r["itl_p95_ms"]),
+            e2e_ms=float(r["e2e_ms"]),
+            prefill_gpu_ms=float(r["prefill_gpu_ms"]),
+            kv_net_transfer_ms=float(r["kv_net_transfer_ms"]),
+            decode_total_ms=float(r["decode_total_ms"]),
+            nvml_power_w=float(r["nvml_power_w"]),
+            nvml_gpu_util_pct=float(r["nvml_gpu_util_pct"]),
+            nvml_mem_bw_pct=float(r["nvml_mem_bw_pct"]),
+            nvml_sm_clock_mhz=float(r["nvml_sm_clock_mhz"]),
+            net_goodput_gbps=float(r["net_goodput_gbps"]),
+            tcp_rtt_us=float(r["tcp_rtt_us"]),
+            tcp_rttvar_us=float(r["tcp_rttvar_us"]),
+            tcp_snd_cwnd=int(r["tcp_snd_cwnd"]),
+            tcp_total_retrans=int(r["tcp_total_retrans"]),
+            net_chunk_iat_cv=float(r["net_chunk_iat_cv"]),
+            net_stall_ms=float(r["net_stall_ms"]),
+        )
+        for r in raw_rows
+    ]
+    recomputed = pdkv.evaluate_bottleneck_attribution(trace_objs)
+    assert recomputed["e2e_latency_only"]["accuracy_6class_pct"] == 50.0
+    assert recomputed["nvml_plus_tcp_info"]["accuracy_6class_pct"] == 100.0
+    assert recomputed["nvml_plus_tcp_info"]["cross_val_5fold_6class_acc_pct"] == 100.0
+
 
 def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
     tag_h100, spec_h100 = ris.detect_gpu_tag("NVIDIA H100 80GB HBM3")

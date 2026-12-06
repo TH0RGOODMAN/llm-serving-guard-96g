@@ -881,7 +881,11 @@ def run_stage_speculative_decoding(vllm_python: str, out_dir: Path) -> dict[str,
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Industrial LLM Serving Benchmark Suite v1.1")
-    ap.add_argument("--stage", choices=["all", "roofline_profiler", "vllm_vs_sglang", "quant_pareto", "spec_decode"], default="all")
+    ap.add_argument(
+        "--stage",
+        choices=["all", "roofline", "roofline_profiler", "vllm_vs_sglang", "quant_pareto", "spec_decode"],
+        default="all",
+    )
     ap.add_argument("--out-dir", default="./results")
     ap.add_argument("--vllm-python", default=sys.executable)
     ap.add_argument("--sglang-python", default=sys.executable)
@@ -891,7 +895,7 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    if args.stage in ("all", "roofline_profiler"):
+    if args.stage in ("all", "roofline", "roofline_profiler"):
         run_stage_roofline_and_profiler(out_dir)
     if args.stage in ("all", "vllm_vs_sglang"):
         run_stage_vllm_vs_sglang(args.model_id, args.vllm_python, args.sglang_python, out_dir)

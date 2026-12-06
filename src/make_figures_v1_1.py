@@ -80,13 +80,13 @@ def render_fig6(results_dir: Path, figures_dir: Path) -> Path:
         valid_labels = [labels[i] for i, k in enumerate(keys) if k in engines]
 
         x = np.arange(len(valid_labels))
-        w = 0.34
+        w = 0.33
         b1 = ax_a.bar(x - w / 2, rag_tput, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.3, label="Shared-Prefix RAG C=16 (tok/s)")
         b2 = ax_a.bar(x + w / 2, c32_tput, width=w, color=PALETTE["teal"], edgecolor="black", linewidth=1.3, label="Unique-Prompt C=32 (tok/s)")
         ax_a.set_xticks(x)
         ax_a.set_xticklabels(valid_labels)
         ax_a.set_ylabel("Output Throughput (tokens/s)", color=PALETTE["blue_main"])
-        ax_a.set_ylim(0, max(max(rag_tput), max(c32_tput)) * 1.32)
+        ax_a.set_ylim(0, max(max(rag_tput), max(c32_tput)) * 1.44)
         ax_a.grid(axis="y", linestyle="--", alpha=0.32)
 
         ax_ar = ax_a.twinx()
@@ -95,14 +95,28 @@ def render_fig6(results_dir: Path, figures_dir: Path) -> Path:
         ax_ar.plot(x, rag_ttft, marker="D", linewidth=2.4, markersize=7, color=PALETTE["red_strong"], label="RAG P50 TTFT (ms)")
         ax_ar.set_ylabel("Shared-Prefix P50 TTFT (ms)", color=PALETTE["red_strong"])
         ax_ar.tick_params(axis="y", labelcolor=PALETTE["red_strong"])
-        ax_ar.set_ylim(0, max(rag_ttft) * 1.35)
+        ax_ar.set_ylim(0, max(rag_ttft) * 1.42)
 
-        for b in b1:
+        for b in list(b1) + list(b2):
             v = b.get_height()
-            ax_a.text(b.get_x() + b.get_width() / 2, v + 12, f"{v:.0f}", ha="center", va="bottom", fontsize=9.0, fontweight="bold")
+            ax_a.text(b.get_x() + b.get_width() / 2, v + 7, f"{v:.0f}", ha="center", va="bottom", fontsize=8.6, fontweight="bold")
+        for idx_t, t_val in enumerate(rag_ttft):
+            lbl_t = f"{t_val/1000.0:.1f}s" if t_val >= 1000.0 else f"{t_val:.0f}ms"
+            y_off = 550 if idx_t == 0 else 780
+            ax_ar.text(
+                x[idx_t],
+                t_val + y_off,
+                lbl_t,
+                ha="center",
+                va="bottom",
+                fontsize=8.3,
+                fontweight="bold",
+                color=PALETTE["red_strong"],
+                bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88),
+            )
         h1, l1 = ax_a.get_legend_handles_labels()
         h2, l2 = ax_ar.get_legend_handles_labels()
-        ax_a.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=9.4)
+        ax_a.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=8.8)
         gpu_short = eng_data.get("gpu_name", "Cloud GPU").replace("NVIDIA ", "")
         ax_a.set_title(f"(a) vLLM vs SGLang RadixAttention ({gpu_short})")
 
@@ -196,20 +210,30 @@ def render_fig6(results_dir: Path, figures_dir: Path) -> Path:
         sp = [r["speedup_ratio"] for r in sweep]
 
         x = np.arange(len(links))
-        w = 0.35
-        bd1 = ax_d.bar(x - w / 2, bf16_ms, width=w, color=PALETTE["red_2"], edgecolor="black", linewidth=1.3, label="BF16 KV (302.0 MB)")
-        bd2 = ax_d.bar(x + w / 2, fp8_ms, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.3, label="FP8 e4m3fn KV (151.0 MB)")
+        w = 0.31
+        gap = 0.03
+        bd1 = ax_d.bar(x - (w / 2 + gap), bf16_ms, width=w, color=PALETTE["red_2"], edgecolor="black", linewidth=1.3, label="BF16 KV (302.0 MB)")
+        bd2 = ax_d.bar(x + (w / 2 + gap), fp8_ms, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.3, label="FP8 e4m3fn KV (151.0 MB)")
         ax_d.set_xticks(x)
         ax_d.set_xticklabels(links, fontsize=9.8)
         ax_d.set_xlabel("Inter-Node KV Fabric Bandwidth")
         ax_d.set_ylabel("End-to-End KV Transfer Time (ms)")
         ax_d.set_yscale("log")
-        ax_d.set_ylim(14.0, 1650.0)
+        ax_d.set_ylim(14.0, 1750.0)
         ax_d.grid(axis="y", linestyle="--", alpha=0.32)
 
         for i, b in enumerate(bd2):
             v = b.get_height()
-            ax_d.text(b.get_x() + b.get_width() / 2, v * 1.12, f"{sp[i]:.2f}x", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=PALETTE["blue_main"])
+            ax_d.text(
+                b.get_x() + b.get_width() * 0.56,
+                v * 1.13,
+                f"{sp[i]:.2f}x",
+                ha="center",
+                va="bottom",
+                fontsize=8.3,
+                fontweight="bold",
+                color=PALETTE["blue_main"],
+            )
 
         ax_d.legend(loc="upper left", fontsize=9.5)
         ax_d.set_title("(d) PD Disaggregated FP8 KV Wire Compression (96GB G4)")

@@ -130,7 +130,7 @@ To complement single-node QoS gating with production engine/precision/disaggrega
 4. **Speculative Decoding Regimes & Compute Compression (`results/exp_speculative_decoding_crossover.json`)**:
    - On high-acceptance code maintenance (`Qwen3-8B` BF16 + `ngram k=5`, measured via exact `include_usage` token counts), speculative decoding accelerates `C=1` decode by **`4.39×` (`16.65 → 73.17 tok/s`, TPOT `59.97 → 13.14 ms`)**, compressing to **`2.95×` at `C=32`** (`436.7 → 1,289.6 tok/s`) as multi-token verification pushes Tensor Cores toward the Roofline ridge; conversely, low-acceptance rewrites (`~15%` match) incur immediate `<1.0×` compute penalties (`0.98×` at `C=1` → `0.67×` at `C=32`), and eager `Qwen3-0.6B` draft execution on a fast `4B` target (`0.57×`) highlights draft kernel-launch overhead when `T_draft_launch ≈ T_target`.
 5. **Prefill–Decode (PD) Disaggregated `FP8` KV Transport (`96GB Blackwell`, `src/pd_disagg_kv_bench.py`)**:
-   - Compresses 36-layer `Qwen3-8B` (`2,048`-tok) KV blocks **`2.0×`** (`301.99 → 150.99 MB`, `0.99965` cosine similarity, `~4.7 ms` GPU cast+dequant), yielding **`1.60×` unthrottled (`26.9 → 16.8 ms`) to `1.98×` (`1,011 → 510 ms` at `2.4 Gbps`)** end-to-end transfer speedup, while fusing NVML + Linux `TCP_INFO` lifts 6-regime compute-vs-network bottleneck attribution from `50.0%` (latency-only) to **`100.0%`** across `180` traces.
+   - Compresses 36-layer `Qwen3-8B` (`2,048`-tok) KV blocks **`2.0×`** (`301.99 → 150.99 MB`, `0.99965` cosine similarity, `~4.7 ms` GPU cast+dequant), yielding **`1.60×` unthrottled (`38.9 → 24.3 ms`) to `1.98×` (`1,018.2 → 514.1 ms` at `2.4 Gbps`)** end-to-end transfer speedup, while fusing NVML + Linux `TCP_INFO` lifts 6-regime compute-vs-network bottleneck attribution from `50.0%` (latency-only) to **`100.0%`** across `180` traces.
 
 ---
 
@@ -147,24 +147,33 @@ llm-serving-guard-96g/
 │   ├── run_experiments.py    # Automated Qwen3-32B BF16 scaling & 3-seed ablation harness
 │   ├── run_fp8_kv_study.py             # Blackwell SM120 FP8 KV capacity & footprint benchmark
 │   ├── triton_rmsnorm_and_profiler.py  # Custom @triton.jit Fused RMSNorm & torch.profiler CUDA breakdown
-│   └── make_figures.py                 # Publication-grade 300-DPI PNG + vector PDF plot generator
+│   ├── run_industrial_suite_v1_1.py    # Cross-arch Roofline/Perfetto, SGLang vs vLLM, Quant Pareto & SpecDecode
+│   ├── pd_disagg_kv_bench.py           # PD disaggregated KV TCP/DMA transport & FP8 wire compression benchmark
+│   ├── make_figures.py                 # Publication-grade 300-DPI PNG + vector PDF plot generator (Fig 1-5)
+│   └── make_figures_v1_1.py            # Publication-grade plot generator for v1.1 industrial suite (Fig 6)
+├── docs/
+│   └── pd_disaggregation_and_fp8_kv_engineering.md
 ├── tests/
 │   └── test_slo_guard.py               # Automated unit & async SSE proxy integration suite (pytest)
-├── results/                            # Verifiable JSON summaries & per-request CSV latency traces
+├── results/                            # Verifiable JSON summaries, CSV traces & profiler_traces/*.json.gz
 ├── figures/                  # 300-DPI PNG and vector PDF benchmark figures
 ├── requirements.txt
 └── LICENSE
 ```
 
 ```bash
-# 1. Automated pytest suite + Zero-GPU local live demo
+# 1. Automated pytest suite + Zero-GPU local live demo + PD KV trace verification
 pytest -v
 python src/demo_local.py
+python src/pd_disagg_kv_bench.py --verify-saved ./results/pd_disagg_fp8_kv_96g.json
 
-# 2. Full 96GB GPU Roofline, Triton Kernel & vLLM Qwen3-32B benchmark reproduction
+# 2. Full 96GB GPU Roofline, Triton Kernel, v1.1 Industrial Suite & vLLM Qwen3-32B reproduction
 python src/hw_roofline_probe.py
 python src/triton_rmsnorm_and_profiler.py --out-dir ./results
+python src/run_industrial_suite_v1_1.py --stage all --out-dir ./results
+python src/pd_disagg_kv_bench.py --run-gpu --out-dir ./results
 python src/run_experiments.py --meta-json ./model_meta.json --out-dir ./results
 python src/run_fp8_kv_study.py --meta-json ./model_meta.json --out-dir ./results
 python src/make_figures.py --results-dir ./results --figures-dir ./figures
+python src/make_figures_v1_1.py --results-dir ./results --figures-dir ./figures
 ```

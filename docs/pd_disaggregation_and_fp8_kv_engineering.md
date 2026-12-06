@@ -2,9 +2,11 @@
 
 ## 1. Engineering Problem Statement
 
-In disaggregated Large Language Model (LLM) serving architectures (such as Mooncake, DistServe, and SGLang PD Disaggregation), **compute-bound Prefill** and **memory-bandwidth-bound Decode** run on separate GPU pools so long-context Prefill bursts never stall interactive `TPOT`. However, disaggregation introduces a new critical path inside **Time-to-First-Token (`TTFT`)**:
+In disaggregated Large Language Model (LLM) serving architectures (such as Mooncake, DistServe, and SGLang PD Disaggregation), **compute-bound Prefill** and **memory-bandwidth-bound Decode** run on separate GPU pools so long-context Prefill bursts never stall interactive `TPOT`. However, disaggregation introduces a three-stage critical path inside **Time-to-First-Token (`TTFT`)**:
 
-$$\text{TTFT}_{\text{PD}} = T_{\text{Prefill GPU}} + T_{\text{KV Transfer (DMA + Network)}} + T_{\text{First Decode Step}}$$
+```text
+TTFT_PD = T_prefill_gpu + T_kv_transfer (GPU DMA -> TCP/RDMA Fabric -> GPU DMA) + T_first_decode_step
+```
 
 In production troubleshooting and architecture sizing, two engineering questions arise immediately:
 1. **Wire Bandwidth Sizing & `FP8` Compression Gain**: For a `Qwen3-8B` (`36` layers, `32Q / 8KV` GQA, `head_dim = 128`) serving `2,048`-token RAG contexts, how large is the per-request KV payload, how much GPU latency does `BF16 → FP8 (e4m3fn) → BF16` quantization add, and what net transfer speedup does `FP8` achieve across congested vs. high-speed TCP/RDMA links?
