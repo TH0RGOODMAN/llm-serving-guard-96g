@@ -443,6 +443,32 @@ def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
         parsed_kv = ris.extract_vllm_kv_pool_stats(sample_log)
         assert parsed_kv == {"kv_cache_tokens": 35392, "available_kv_gib": 8.64}
 
+        # Multi-TP rank prefixes (`(TP0)`, `(Worker_TP1)`), ANSI CSI clear-line codes, and legacy `# GPU blocks:`
+        tp_log = Path(td) / "vllm_tp2.log"
+        tp_log.write_text(
+            "\x1b[2K\x1b[1;36m(Worker_TP0 pid=101)\x1b[0m INFO Available KV cache memory: 10.10 GiB\n"
+            "\x1b[2K\x1b[1;36m(Worker_TP1 pid=102)\x1b[0m INFO Available KV cache memory: 10.10 GiB\n"
+            "(Worker_TP0 pid=101) INFO GPU KV cache size: 76,800 tokens\n"
+            "(Worker_TP1 pid=102) INFO GPU KV cache size: 76,800 tokens\n",
+            encoding="utf-8",
+        )
+        assert ris.extract_vllm_kv_pool_stats(tp_log) == {"kv_cache_tokens": 76800, "available_kv_gib": 10.1}
+
+        legacy_log = Path(td) / "vllm_v0.log"
+        legacy_log.write_text("INFO # GPU blocks: 5,760, # CPU blocks: 512\n", encoding="utf-8")
+        assert ris.extract_vllm_kv_pool_stats(legacy_log) == {"kv_cache_tokens": 92160, "available_kv_gib": None}
+
+    # Bare `--verify-saved` CLI invocation (no explicit path argument) must succeed with exit code 0
+    import subprocess as _sp
+    import sys as _sys
+    bare_cli = _sp.run(
+        [_sys.executable, str(SRC_DIR / "pd_disagg_kv_bench.py"), "--verify-saved"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "NVML+TCP_INFO=100.0%" in bare_cli.stdout
+
     # GSM8K extraction edge cases: <think> blocks, commas, negative decimals, \boxed{}
     assert ris._extract_gsm8k_number("<think>999</think>Step 1... #### 1,248") == "1248"
     assert ris._extract_gsm8k_number("Answer is \\boxed{-42.5}.") == "-42.5"

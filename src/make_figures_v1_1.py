@@ -282,7 +282,7 @@ def render_fig7(results_dir: Path, figures_dir: Path) -> Path | None:
     w = 0.26
     b_s = ax1.bar(x - w, spec_bw, width=w, color=PALETTE["neutral"], edgecolor="black", linewidth=1.2, label="Datasheet Peak (GB/s)")
     b_c = ax1.bar(x, copy_bw, width=w, color=PALETTE["blue_secondary"], edgecolor="black", linewidth=1.2, label="Empirical D2D Copy (GB/s)")
-    b_t = ax1.bar(x + w, tri_bw, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.2, label="@triton.jit RMSNorm (GB/s)")
+    b_t = ax1.bar(x + w, tri_bw, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.2, label="@triton.jit RMSNorm (% Spec)")
     ax1.set_xticks(x)
     ax1.set_xticklabels(short_names, fontsize=9.2)
     ax1.set_ylabel("Memory Bandwidth (GB/s)")
@@ -290,7 +290,7 @@ def render_fig7(results_dir: Path, figures_dir: Path) -> Path | None:
     ax1.grid(axis="y", linestyle="--", alpha=0.32)
     for idx, b in enumerate(b_t):
         v = b.get_height()
-        pct = 100.0 * v / max(1e-3, copy_bw[idx])
+        pct = 100.0 * v / max(1e-3, spec_bw[idx])
         ax1.text(b.get_x() + b.get_width() / 2, v + 55, f"{v:.0f}\n({pct:.0f}%)", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=PALETTE["blue_main"])
     ax1.legend(loc="upper right", fontsize=8.4)
     ax1.set_title("(a) 4-Arch Roofline & Triton Bus Efficiency")

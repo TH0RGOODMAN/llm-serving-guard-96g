@@ -910,10 +910,13 @@ def print_engineering_table(rep: dict[str, Any]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="PD Disaggregated KV Transport & FP8 Wire Compression Evaluator")
+    default_saved = str(Path(__file__).resolve().parent.parent / "results" / "pd_disagg_fp8_kv_96g.json")
     ap.add_argument(
         "--verify-saved",
-        default=str(Path(__file__).resolve().parent.parent / "results" / "pd_disagg_fp8_kv_96g.json"),
-        help="Path to captured PD disaggregation JSON summary",
+        nargs="?",
+        const=default_saved,
+        default=default_saved,
+        help="Path to captured PD disaggregation JSON summary (optional path; defaults to ./results/pd_disagg_fp8_kv_96g.json)",
     )
     ap.add_argument("--run-gpu", action="store_true", help="Run live CUDA + Linux SO_MAX_PACING_RATE socket benchmark")
     ap.add_argument(

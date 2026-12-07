@@ -887,12 +887,17 @@ def extract_vllm_kv_pool_stats(log_path: Path) -> dict[str, Any]:
     if not log_path.exists():
         return {"kv_cache_tokens": None, "available_kv_gib": None}
     raw_txt = log_path.read_text(encoding="utf-8", errors="replace")
-    txt = re.sub(r"\x1b\[[0-9;]*m", "", raw_txt)
-    m_tok = re.search(r"GPU KV cache size:\s*([0-9,]+)\s*tokens", txt)
-    m_mem = re.search(r"Available KV cache memory:\s*([0-9.]+)\s*GiB", txt)
+    txt = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", raw_txt)
+    tok_matches = re.findall(r"GPU KV cache size:\s*([0-9,]+)\s*tokens", txt)
+    mem_matches = re.findall(r"Available KV cache memory:\s*(-?[0-9.]+)\s*GiB", txt)
+    kv_tokens = int(tok_matches[-1].replace(",", "")) if tok_matches else None
+    if kv_tokens is None:
+        blk_matches = re.findall(r"#\s*GPU blocks:\s*([0-9,]+)", txt)
+        if blk_matches:
+            kv_tokens = int(blk_matches[-1].replace(",", "")) * 16
     return {
-        "kv_cache_tokens": int(m_tok.group(1).replace(",", "")) if m_tok else None,
-        "available_kv_gib": round(float(m_mem.group(1)), 2) if m_mem else None,
+        "kv_cache_tokens": kv_tokens,
+        "available_kv_gib": round(float(mem_matches[-1]), 2) if mem_matches else None,
     }
 
 
