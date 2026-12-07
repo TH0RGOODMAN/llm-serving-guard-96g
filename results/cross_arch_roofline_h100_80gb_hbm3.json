@@ -1,0 +1,160 @@
+{
+  "timestamp": "2026-12-07 03:06:59",
+  "gpu_tag": "h100_80gb_hbm3",
+  "gpu_name": "NVIDIA H100 80GB HBM3",
+  "compute_capability": "9.0",
+  "sm_count": 132,
+  "vram_gib": 79.18,
+  "datasheet_architecture": "NVIDIA Hopper (SM 9.0)",
+  "datasheet_theoretical_bw_gbps": 3350.0,
+  "empirical_vram_copy_bw_gbps": 3024.35,
+  "copy_bw_pct_of_datasheet": 90.28,
+  "pcie_h2d_gbps": 27.59,
+  "pcie_d2h_gbps": 28.52,
+  "tensor_core_dtype": "bf16",
+  "tensor_core_gemm_tflops": 786.19,
+  "fp8_e4m3_gemm_tflops": 1434.59,
+  "fp32_gemm_tflops": 53.06,
+  "roofline_ridge_flop_per_byte": 259.95,
+  "triton_rmsnorm_sweep": [
+    {
+      "num_tokens": 1,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 24.29,
+      "triton_latency_us": 5.74,
+      "triton_speedup_vs_eager": 4.23,
+      "eager_eff_gbps": 1.26,
+      "triton_eff_gbps": 5.35,
+      "triton_pct_of_copy_bw": 0.18,
+      "max_abs_diff": 0.0
+    },
+    {
+      "num_tokens": 32,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 36.48,
+      "triton_latency_us": 5.87,
+      "triton_speedup_vs_eager": 6.21,
+      "eager_eff_gbps": 18.25,
+      "triton_eff_gbps": 113.39,
+      "triton_pct_of_copy_bw": 3.75,
+      "max_abs_diff": 0.0
+    },
+    {
+      "num_tokens": 512,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 62.21,
+      "triton_latency_us": 8.93,
+      "triton_speedup_vs_eager": 6.97,
+      "eager_eff_gbps": 168.72,
+      "triton_eff_gbps": 1175.36,
+      "triton_pct_of_copy_bw": 38.86,
+      "max_abs_diff": 0.015625
+    },
+    {
+      "num_tokens": 2048,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 189.17,
+      "triton_latency_us": 19.52,
+      "triton_speedup_vs_eager": 9.69,
+      "eager_eff_gbps": 221.78,
+      "triton_eff_gbps": 2149.25,
+      "triton_pct_of_copy_bw": 71.06,
+      "max_abs_diff": 0.007812
+    },
+    {
+      "num_tokens": 8192,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 651.62,
+      "triton_latency_us": 61.54,
+      "triton_speedup_vs_eager": 10.59,
+      "eager_eff_gbps": 257.49,
+      "triton_eff_gbps": 2726.4,
+      "triton_pct_of_copy_bw": 90.15,
+      "max_abs_diff": 0.015625
+    },
+    {
+      "num_tokens": 32768,
+      "hidden_dim": 5120,
+      "dtype": "bfloat16",
+      "eager_latency_us": 2504.77,
+      "triton_latency_us": 226.4,
+      "triton_speedup_vs_eager": 11.06,
+      "eager_eff_gbps": 267.93,
+      "triton_eff_gbps": 2964.22,
+      "triton_pct_of_copy_bw": 98.01,
+      "max_abs_diff": 0.03125
+    }
+  ],
+  "profiler_leaf_cuda_summary": {
+    "total_cuda_us": 8437.05,
+    "category_cuda_us": {
+      "GEMM_TensorCore": 7425.54,
+      "Attention_KV": 308.64,
+      "Norm_Activation_Elem": 556.67,
+      "Other_CUDA": 146.21
+    },
+    "category_share_pct": {
+      "GEMM_TensorCore": 88.01,
+      "Attention_KV": 3.66,
+      "Norm_Activation_Elem": 6.6,
+      "Other_CUDA": 1.73
+    },
+    "top_kernels": [
+      {
+        "name": "nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 4609.01,
+        "calls": 10
+      },
+      {
+        "name": "nvjet_sm90_tst_128x32_64x10_4x1_v_bz_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 757.82,
+        "calls": 8
+      },
+      {
+        "name": "nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 736.8,
+        "calls": 8
+      },
+      {
+        "name": "nvjet_sm90_tst_128x32_64x10_4x1_v_bz_splitK_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 378.17,
+        "calls": 4
+      },
+      {
+        "name": "nvjet_sm90_tst_128x8_64x12_4x1_v_bz_splitK_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 370.88,
+        "calls": 4
+      },
+      {
+        "name": "void at::native::vectorized_elementwise_kernel<8, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>, false>(int, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+        "category": "Norm_Activation_Elem",
+        "self_cuda_us": 216.09,
+        "calls": 10
+      },
+      {
+        "name": "nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 169.28,
+        "calls": 8
+      },
+      {
+        "name": "nvjet_sm90_tst_64x32_64x16_4x1_v_bz_TNT",
+        "category": "GEMM_TensorCore",
+        "self_cuda_us": 168.86,
+        "calls": 8
+      }
+    ]
+  },
+  "perfetto_trace_file": "profiler_traces/h100_80gb_hbm3_qwen3_gqa_triton_perfetto_trace.json.gz",
+  "perfetto_trace_size_kb": 43.13
+}

@@ -879,11 +879,176 @@ def run_stage_speculative_decoding(vllm_python: str, out_dir: Path) -> dict[str,
     return out_data
 
 
+# ---------------------------------------------------------------------------
+# Stage 5: High-End 80GB/96GB 32B Concurrency & KV-Pool Comparison (H100 vs G4)
+# ---------------------------------------------------------------------------
+
+def extract_vllm_kv_pool_stats(log_path: Path) -> dict[str, Any]:
+    if not log_path.exists():
+        return {"kv_cache_tokens": None, "available_kv_gib": None}
+    raw_txt = log_path.read_text(encoding="utf-8", errors="replace")
+    txt = re.sub(r"\x1b\[[0-9;]*m", "", raw_txt)
+    m_tok = re.search(r"GPU KV cache size:\s*([0-9,]+)\s*tokens", txt)
+    m_mem = re.search(r"Available KV cache memory:\s*([0-9.]+)\s*GiB", txt)
+    return {
+        "kv_cache_tokens": int(m_tok.group(1).replace(",", "")) if m_tok else None,
+        "available_kv_gib": round(float(m_mem.group(1)), 2) if m_mem else None,
+    }
+
+
+def _sample_gpu_power_and_vram() -> tuple[float, float]:
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=memory.used,power.draw", "--format=csv,noheader,nounits"],
+            text=True,
+            timeout=4,
+        ).strip().splitlines()[0]
+        parts = [float(x.strip()) for x in out.split(",")]
+        return round(parts[0], 1), round(parts[1], 1)
+    except Exception:
+        return 0.0, 0.0
+
+
+def run_stage_high_end_32b_scaling(vllm_python: str, out_dir: Path) -> dict[str, Any]:
+    props = torch.cuda.get_device_properties(0)
+    gpu_tag, ds = detect_gpu_tag(props.name)
+    vram_gib = round(props.total_memory / (1024 ** 3), 2)
+    cc = (props.major, props.minor)
+    model_id = "Qwen/Qwen3-32B" if vram_gib >= 72.0 else ("Qwen/Qwen3-14B" if vram_gib >= 36.0 else "Qwen/Qwen3-8B")
+    served = model_id.split("/")[-1]
+    extra_no_think = {"chat_template_kwargs": {"enable_thinking": False}, "ignore_eos": True}
+
+    rng = random.Random(2026)
+    vocab = ["system", "network", "latency", "throughput", "memory", "bandwidth", "tensor", "kernel", "prefill", "decode", "cache", "block"]
+    prompts_48 = [
+        [{"role": "user", "content": f"[Req={i}] Summarize telemetry patterns concisely:\n" + " ".join(rng.choice(vocab) for _ in range(185)) + "\nSummary: /no_think"}]
+        for i in range(48)
+    ]
+
+    kv_modes: list[tuple[str, list[str], list[int]]] = [
+        ("bf16_kv", [], [1, 2, 4, 8, 16, 32, 48]),
+    ]
+    if cc >= (8, 9):
+        kv_modes.append(("fp8_kv", ["--kv-cache-dtype", "fp8"], [1, 8, 16, 32, 48]))
+
+    report: dict[str, Any] = {
+        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "gpu_tag": gpu_tag,
+        "gpu_name": props.name,
+        "vram_gib": vram_gib,
+        "datasheet_bw_gbps": ds["theoretical_bw_gbps"],
+        "model": model_id,
+        "gpu_memory_utilization": 0.92,
+        "max_model_len": 8192,
+        "bf16_kv_pool_92pct": {},
+        "fp8_kv_pool_92pct": {},
+        "kv_capacity_multiplier": None,
+        "bf16_scaling": [],
+        "fp8_scaling": [],
+    }
+
+    re_kv_metric = re.compile(r"^vllm:(?:gpu_cache_usage_perc|kv_cache_usage_perc)\S*\s+([0-9.eE+-]+)", re.MULTILINE)
+
+    for mode_key, extra_flags, conc_list in kv_modes:
+        kill_serving_processes()
+        port = 8130
+        url = f"http://127.0.0.1:{port}"
+        log_p = out_dir / f"vllm_32b_{gpu_tag}_{mode_key}.log"
+        cmd = [
+            vllm_python, "-m", "vllm.entrypoints.openai.api_server",
+            "--model", model_id, "--served-model-name", served,
+            "--dtype", "bfloat16", "--host", "127.0.0.1", "--port", str(port),
+            "--gpu-memory-utilization", "0.92", "--max-model-len", "8192",
+            "--max-num-seqs", "48", "--disable-log-requests",
+        ] + extra_flags
+        print(f"[Stage 5] Launching {mode_key} on {props.name}: {' '.join(cmd)}", flush=True)
+        lf = open(log_p, "w", encoding="utf-8")
+        proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=_env_with_venv_bin(cmd[0]))
+        try:
+            wait_http_ready(f"{url}/health", timeout_s=720, proc=proc)
+            lf.flush()
+            pool_stats = extract_vllm_kv_pool_stats(log_p)
+            report[f"{mode_key}_pool_92pct"] = pool_stats
+            print(f"[Stage 5] {mode_key} KV Pool: {pool_stats}", flush=True)
+
+            rows = []
+            for c in conc_list:
+                n_reqs = max(8, c * 2) if c <= 8 else c
+                peak_vram, peak_pwr, peak_kv = [0.0], [0.0], [0.0]
+                stop_mon = asyncio.Event()
+
+                async def _run_with_mon() -> dict[str, Any]:
+                    async def _mon() -> None:
+                        async with aiohttp.ClientSession() as msess:
+                            while not stop_mon.is_set():
+                                vm, pw = _sample_gpu_power_and_vram()
+                                peak_vram[0] = max(peak_vram[0], vm)
+                                peak_pwr[0] = max(peak_pwr[0], pw)
+                                try:
+                                    async with msess.get(f"{url}/metrics", timeout=aiohttp.ClientTimeout(total=2.0)) as mr:
+                                        mtxt = await mr.text()
+                                        mk = re_kv_metric.search(mtxt)
+                                        if mk:
+                                            peak_kv[0] = max(peak_kv[0], float(mk.group(1)) * 100.0)
+                                except Exception:
+                                    pass
+                                await asyncio.sleep(0.25)
+
+                    mt = asyncio.create_task(_mon())
+                    try:
+                        return await _run_batch_workload(url, served, prompts_48[:n_reqs], c, 96, extra_no_think)
+                    finally:
+                        stop_mon.set()
+                        await mt
+
+                perf = asyncio.run(_run_with_mon())
+                row = {
+                    "concurrency": c,
+                    "num_requests": n_reqs,
+                    "ok_requests": perf["ok_requests"],
+                    "wall_time_s": perf["wall_s"],
+                    "output_throughput_tok_s": perf["output_tok_per_s"],
+                    "per_req_tok_s": perf["per_req_tok_s"],
+                    "ttft_p50_ms": perf["ttft_p50_ms"],
+                    "ttft_p95_ms": perf["ttft_p95_ms"],
+                    "tpot_p50_ms": perf["tpot_p50_ms"],
+                    "tpot_p95_ms": perf["tpot_p95_ms"],
+                    "peak_kv_usage_pct": round(peak_kv[0], 2),
+                    "peak_vram_mib": peak_vram[0],
+                    "peak_power_w": peak_pwr[0],
+                }
+                rows.append(row)
+                print(f"  [{mode_key} C={c}] {json.dumps(row)}", flush=True)
+
+            if mode_key == "bf16_kv":
+                report["bf16_scaling"] = rows
+            else:
+                report["fp8_scaling"] = rows
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=20)
+            except Exception:
+                proc.kill()
+            lf.close()
+            kill_serving_processes()
+
+    b_tok = report["bf16_kv_pool_92pct"].get("kv_cache_tokens")
+    f_tok = report["fp8_kv_pool_92pct"].get("kv_cache_tokens")
+    if b_tok and f_tok:
+        report["kv_capacity_multiplier"] = round(f_tok / max(1, b_tok), 2)
+
+    out_f = out_dir / f"exp_32b_scaling_and_kv_{gpu_tag}.json"
+    out_f.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[Stage 5 Done] Saved {out_f}", flush=True)
+    return report
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Industrial LLM Serving Benchmark Suite v1.1")
     ap.add_argument(
         "--stage",
-        choices=["all", "roofline", "roofline_profiler", "vllm_vs_sglang", "quant_pareto", "spec_decode"],
+        choices=["all", "roofline", "roofline_profiler", "vllm_vs_sglang", "quant_pareto", "spec_decode", "high_end_32b_scaling"],
         default="all",
     )
     ap.add_argument("--out-dir", default="./results")
@@ -903,6 +1068,8 @@ def main() -> None:
         run_stage_quantization_pareto(args.vllm_python, out_dir)
     if args.stage in ("all", "spec_decode"):
         run_stage_speculative_decoding(args.vllm_python, out_dir)
+    if args.stage == "high_end_32b_scaling":
+        run_stage_high_end_32b_scaling(args.vllm_python, out_dir)
 
 
 if __name__ == "__main__":

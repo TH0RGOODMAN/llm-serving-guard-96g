@@ -429,6 +429,20 @@ def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
     tag_l4, _ = ris.detect_gpu_tag("NVIDIA L4")
     assert tag_l4 == "l4_24gb"
 
+    # vLLM KV pool log parser (missing file vs comma-formatted tokens)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        missing = ris.extract_vllm_kv_pool_stats(Path(td) / "missing.log")
+        assert missing == {"kv_cache_tokens": None, "available_kv_gib": None}
+        sample_log = Path(td) / "vllm.log"
+        sample_log.write_text(
+            "INFO 12-07 03:00:01 [gpu_ModelRunner] Available KV cache memory: 8.64 GiB\n"
+            "INFO 12-07 03:00:01 [cache_engine] GPU KV cache size: 35,392 tokens\n",
+            encoding="utf-8",
+        )
+        parsed_kv = ris.extract_vllm_kv_pool_stats(sample_log)
+        assert parsed_kv == {"kv_cache_tokens": 35392, "available_kv_gib": 8.64}
+
     # GSM8K extraction edge cases: <think> blocks, commas, negative decimals, \boxed{}
     assert ris._extract_gsm8k_number("<think>999</think>Step 1... #### 1,248") == "1248"
     assert ris._extract_gsm8k_number("Answer is \\boxed{-42.5}.") == "-42.5"
@@ -450,7 +464,7 @@ def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
     if trace_dir.exists():
         import gzip
         gz_files = list(trace_dir.glob("*.json.gz"))
-        assert len(gz_files) >= 2
+        assert len(gz_files) >= 3
         for gz in gz_files:
             with gzip.open(gz, "rt", encoding="utf-8") as f:
                 payload = json.load(f)
@@ -460,10 +474,19 @@ def test_industrial_suite_cpu_helpers_and_eval_sandboxes() -> None:
 def test_v1_1_cross_arch_engines_pareto_and_spec_artifacts() -> None:
     ca = json.loads((RES_DIR / "cross_arch_roofline_comparison.json").read_text(encoding="utf-8"))
     emp = {g["gpu_name"]: g for g in ca["empirical_gpus"]}
+    assert emp["NVIDIA H100 80GB HBM3"]["measurement_source"] == "empirical_measured"
+    assert emp["NVIDIA H100 80GB HBM3"]["empirical_copy_bw_gbps"] > 2900.0
+    assert emp["NVIDIA H100 80GB HBM3"]["fp8_e4m3_gemm_tflops"] > 1350.0
     assert emp["NVIDIA RTX PRO 6000 Blackwell Server Edition"]["datasheet_theoretical_bw_gbps"] == 1792.0
     assert emp["NVIDIA RTX PRO 6000 Blackwell Server Edition"]["empirical_copy_bw_gbps"] == 1461.9
     assert emp["NVIDIA L4"]["fp8_e4m3_gemm_tflops"] >= 100.0
     assert emp["Tesla T4"]["empirical_copy_bw_gbps"] > 220.0
+
+    h100_32b = json.loads((RES_DIR / "exp_32b_scaling_and_kv_h100_80gb_hbm3.json").read_text(encoding="utf-8"))
+    assert h100_32b["kv_capacity_multiplier"] >= 1.95
+    assert h100_32b["bf16_scaling"][0]["output_throughput_tok_s"] > 35.0
+    assert h100_32b["bf16_scaling"][-1]["output_throughput_tok_s"] > 1400.0
+    assert emp["NVIDIA RTX PRO 6000 Blackwell Server Edition"]["qwen3_32b_bf16_kv_pool_92pct_tokens"] > 2.3 * h100_32b["bf16_kv_pool_92pct"]["kv_cache_tokens"]
 
     eng = json.loads((RES_DIR / "exp_vllm_vs_sglang_radix.json").read_text(encoding="utf-8"))["engines"]
     ttft_no_apc = eng["vllm_no_prefix_cache"]["shared_prefix_rag_c16"]["ttft_p50_ms"]

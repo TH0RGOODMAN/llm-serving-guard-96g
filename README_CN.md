@@ -1,10 +1,10 @@
-# SLO-Guard：面向 32B 大模型推理服务的双车道流控与 KV 水位自适应降级网关（96GB Blackwell 真机实测）
+# SLO-Guard：面向 32B 大模型推理服务的双车道流控与 KV 水位自适应降级网关（Hopper H100 80GB + Blackwell 96GB 四代真机实测）
 
 [![CI](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml/badge.svg)](https://github.com/TH0RGOODMAN/llm-serving-guard-96g/actions/workflows/ci.yml)
 
 **[English Documentation (README.md)](./README.md) | 简体中文**
 
-本项目针对大语言模型（LLM）高密度在线推理中典型的**混合突发队头阻塞（Head-of-Line Blocking）**与**长队列超时丢单**等服务性能可靠性退化问题，在不侵入修改底层推理引擎源码的前提下，设计并实现了兼容标准 OpenAI SSE 流式协议的轻量化异步反向代理网关 **`SLO-Guard`**（约 260 行纯异步 Python）。全套实验基于单卡 **NVIDIA RTX PRO 6000 Blackwell Server Edition（96 GB GDDR7，SM 12.0，600W TDP）** 与非量化满血 **`Qwen/Qwen3-32B`（BF16 精度，权重约 65.5 GB）** 完成闭环验证。
+本项目针对大语言模型（LLM）高密度在线推理中典型的**混合突发队头阻塞（Head-of-Line Blocking）**与**长队列超时丢单**等服务性能可靠性退化问题，在不侵入修改底层推理引擎源码的前提下，设计并实现了兼容标准 OpenAI SSE 流式协议的轻量化异步反向代理网关 **`SLO-Guard`**（约 260 行纯异步 Python）。全套实验横跨 **NVIDIA H100 SXM5（80 GB HBM3，SM 9.0，700W）**、**NVIDIA RTX PRO 6000 Blackwell Server Edition（96 GB GDDR7，SM 12.0，600W）**、**NVIDIA L4（24 GB）** 与 **T4（16 GB）** 四代架构及非量化满血 **`Qwen/Qwen3-32B`（BF16 精度，权重约 65.5 GB）** 完成闭环验证。
 
 ---
 
@@ -52,14 +52,18 @@ python src/demo_local.py
   ![图5](./figures/fig5_triton_and_kernel_profile.png)
 - **图 6（v1.1 扩展）：`vLLM` vs `SGLang (RadixAttention)`、HumanEval/GSM8K 量化帕累托、投机采样工况与 PD 分离式 `FP8` KV 跨网传输**  
   ![图6](./figures/fig6_industrial_pareto_and_engines.png)
+- **图 7（四代架构与双旗舰对标）：Hopper `H100 80GB HBM3` vs Blackwell `RTX PRO 6000 96GB GDDR7` 在满血 `Qwen3-32B` 下的带宽效率、并发吞吐与 KV 容量池权衡**  
+  ![图7](./figures/fig7_h100_vs_blackwell_96g.png)
 
 ---
 
-## v1.1 工业推理扩展实测摘要（跨架构 Roofline / 引擎对标 / 量化帕累托 / 投机采样 / PD 分离）
+## v1.1 工业推理扩展实测摘要（四代架构 Roofline / H100 vs Blackwell 32B 权衡 / 引擎对标 / 量化帕累托 / 投机采样 / PD 分离）
 
 详见 `src/run_industrial_suite_v1_1.py`、`src/pd_disagg_kv_bench.py` 与工程说明 [`docs/pd_disaggregation_and_fp8_kv_engineering.md`](./docs/pd_disaggregation_and_fp8_kv_engineering.md)：
 
-1. **三代 GPU 架构对比与原生 Perfetto 火焰图归档（`results/cross_arch_roofline_comparison.json`、`results/profiler_traces/*.json.gz`）**：对比 `Blackwell G4 96GB`（标称 `1,792 GB/s` / 拷贝 `1,461.9 GB/s` / Triton 片外 `1,522.8 GB/s`）、`Ada L4 24GB`（标称 `300 GB/s` / 拷贝 `237.8 GB/s` / Triton `235.1 GB/s` 达拷贝上限 `98.9%`；原生 `FP8 e4m3fn` Tensor Core 达 **`102.0 TFLOPS`**，较 `BF16` `59.4 TFLOPS` 提速 **`1.72×`**）与 `Turing T4 16GB`，永久保存原始 `.json.gz` 核函数追踪文件。
+1. **四代 GPU 真机 Roofline、`H100 80GB HBM3` vs `Blackwell 96GB GDDR7` 选型边界与原生 Perfetto 火焰图归档（`results/cross_arch_roofline_comparison.json`、`results/exp_32b_scaling_and_kv_h100_80gb_hbm3.json`、`results/profiler_traces/*.json.gz`）**：
+   - **`Hopper H100 80GB HBM3`（700W SXM5）**：标称 `3,350.0 GB/s`，`cudaMemcpyD2D` 实测拷贝达 **`3,024.35 GB/s`（占标称 `90.3%`，显著高于 GDDR7/GDDR6 的 `72.6%–81.6%`）**，`@triton.jit` 融合 `RMSNorm` 达 **`2,964.22 GB/s`（占拷贝上限 `98.0%`，较 Eager 提速 `11.06×`）**，BF16 GEMM **`786.19 TFLOPS`**、原生 `FP8 e4m3fn` GEMM 达 **`1,434.59 TFLOPS`（`1.82×`）**；部署 `Qwen3-32B`（`FlashAttention-3`）在 `C=1` 达 **`39.64 tok/s`**（较 96GB Blackwell 提速 **`1.87×`**，标称 MBU 同为 **`77.5%`**）、`C=48` 飙升至 **`1,455.19 tok/s`**（提速 **`2.19×`**，P50 TTFT 仅 `558.0 ms`）。但受 80GB 显存限制，92% 水位下仅剩 `10.1 GiB` 可用 KV 空间（BF16 `37,888` Tokens → 开启 `FP8 KV` 扩容 **`2.03×`** 至 `76,800` Tokens）。
+   - **`Blackwell RTX PRO 6000 96GB GDDR7` vs `H100 80GB HBM3`**：96GB Blackwell 虽受 `1,461.9 GB/s` 拷贝带宽限制使单流解码为 `21.19 tok/s`，但多出的近 `16 GB` 净显存令可用 KV 池达 **`23.51 GiB`（BF16 `92,160` Tokens，为 H100 的 `2.43×`；FP8 KV 达 `173,056` Tokens）**，量化揭示**“低延迟/高吞吐选 HBM3 H100，超长上下文/高并发多轮状态驻留选 96GB Blackwell + FP8 KV”**的工业选型准则。永久归档 `h100_80gb_hbm3`、`l4_24gb`、`t4_16gb_gddr6` 三份原生 `.json.gz` Perfetto 追踪文件。
 2. **纯净 Python 3.12 `vLLM 0.34.0` vs `SGLang 1.0.0 (RadixAttention)`（`Qwen3-8B` BF16，`L4`）**：共享长前缀多轮 RAG（`C=16`）下，`SGLang` 将 P50 首字延迟由无前缀缓存 `vLLM` 的 `12,794.4 ms` 压缩 **`38.4×`** 至 **`333.4 ms`**（较 `vLLM APC` 的 `490.3 ms` 再降 **`32.0%`**），非共享 `C=32` 批处理吞吐达 **`257.4 tok/s`**。
 3. **权威数据集量化精度—吞吐帕累托（`HumanEval N=164` 全集沙箱执行 & `GSM8K N=200`，`Qwen3-8B`）**：`BF16`（`81.10%` / `93.00%`，`C=1` `16.4 tok/s`，`C=32` `299.4 tok/s`）→ 原生 `FP8 W8A8 + FP8 KV`（`79.88%` / `92.50%`，单流提速 **`1.76×`** 至 `28.9 tok/s`、`C=32` 提速 **`1.60×`** 至 `480.5 tok/s`）→ `AWQ Marlin INT4`（`82.93%` / `92.00%`，单流提速 **`2.84×`** 至 `46.5 tok/s`、`C=32` 提速 **`2.29×`** 至 `686.7 tok/s`）。
 4. **投机采样（Speculative Decoding）双工况对比（`results/exp_speculative_decoding_crossover.json`）**：高接受率增量代码维护下 `Qwen3-8B + ngram(k=5)` 在 `C=1` 实现 **`4.39×`** 吞吐提速（`16.65 → 73.17 tok/s`，TPOT `59.97 → 13.14 ms`），随并发升至 `C=32` 受验证算力挤压收敛至 `2.95×`；低接受率重写场景在 `C=1..32` 陷入 `<1.0×` 冗余验证损耗（`0.98× → 0.67×`）。

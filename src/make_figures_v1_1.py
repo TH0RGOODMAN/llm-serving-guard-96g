@@ -244,13 +244,134 @@ def render_fig6(results_dir: Path, figures_dir: Path) -> Path:
     return out_base
 
 
+def render_fig7(results_dir: Path, figures_dir: Path) -> Path | None:
+    ca_p = results_dir / "cross_arch_roofline_comparison.json"
+    h100_32b_p = results_dir / "exp_32b_scaling_and_kv_h100_80gb_hbm3.json"
+    g4_bf16_p = results_dir / "exp1_scaling_summary.json"
+    g4_fp8_p = results_dir / "exp4_fp8_and_preemption.json"
+    if not (ca_p.exists() and h100_32b_p.exists() and g4_bf16_p.exists() and g4_fp8_p.exists()):
+        return None
+
+    apply_publication_style()
+    ca = json.loads(ca_p.read_text(encoding="utf-8"))
+    h100_32b = json.loads(h100_32b_p.read_text(encoding="utf-8"))
+    g4_bf16 = json.loads(g4_bf16_p.read_text(encoding="utf-8"))
+    g4_fp8 = json.loads(g4_fp8_p.read_text(encoding="utf-8"))
+
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16.2, 4.9), gridspec_kw={"width_ratios": [1.18, 1.18, 0.92]})
+
+    # (a) 4-Generation Empirical Memory Bandwidth & @triton.jit RMSNorm Efficiency
+    gpus = ca["empirical_gpus"]
+    short_names = []
+    for g in gpus:
+        nm = g["gpu_name"]
+        if "H100" in nm:
+            short_names.append("Hopper H100\n(80GB HBM3)")
+        elif "PRO 6000" in nm or "Blackwell" in nm:
+            short_names.append("Blackwell G4\n(96GB GDDR7)")
+        elif "L4" in nm:
+            short_names.append("Ada L4\n(24GB GDDR6)")
+        else:
+            short_names.append("Turing T4\n(16GB GDDR6)")
+
+    spec_bw = [g["datasheet_theoretical_bw_gbps"] for g in gpus]
+    copy_bw = [g["empirical_copy_bw_gbps"] for g in gpus]
+    tri_bw = [g["triton_rmsnorm_offchip_bw_gbps"] for g in gpus]
+
+    x = np.arange(len(gpus))
+    w = 0.26
+    b_s = ax1.bar(x - w, spec_bw, width=w, color=PALETTE["neutral"], edgecolor="black", linewidth=1.2, label="Datasheet Peak (GB/s)")
+    b_c = ax1.bar(x, copy_bw, width=w, color=PALETTE["blue_secondary"], edgecolor="black", linewidth=1.2, label="Empirical D2D Copy (GB/s)")
+    b_t = ax1.bar(x + w, tri_bw, width=w, color=PALETTE["blue_main"], edgecolor="black", linewidth=1.2, label="@triton.jit RMSNorm (GB/s)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(short_names, fontsize=9.2)
+    ax1.set_ylabel("Memory Bandwidth (GB/s)")
+    ax1.set_ylim(0, max(spec_bw) * 1.28)
+    ax1.grid(axis="y", linestyle="--", alpha=0.32)
+    for idx, b in enumerate(b_t):
+        v = b.get_height()
+        pct = 100.0 * v / max(1e-3, copy_bw[idx])
+        ax1.text(b.get_x() + b.get_width() / 2, v + 55, f"{v:.0f}\n({pct:.0f}%)", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=PALETTE["blue_main"])
+    ax1.legend(loc="upper right", fontsize=8.4)
+    ax1.set_title("(a) 4-Arch Roofline & Triton Bus Efficiency")
+
+    # (b) Qwen3-32B Concurrency Scaling: H100 80GB HBM3 vs Blackwell 96GB GDDR7
+    h_bf = h100_32b["bf16_scaling"]
+    h_fp = h100_32b.get("fp8_scaling", [])
+    ax2.plot(
+        [r["concurrency"] for r in h_bf],
+        [r["output_throughput_tok_s"] for r in h_bf],
+        marker="o", linewidth=2.5, markersize=6.8, color=PALETTE["red_strong"],
+        label="H100 80GB HBM3 (BF16 KV)",
+    )
+    if h_fp:
+        ax2.plot(
+            [r["concurrency"] for r in h_fp],
+            [r["output_throughput_tok_s"] for r in h_fp],
+            marker="^", linestyle="--", linewidth=2.2, markersize=6.5, color=PALETTE["violet"],
+            label="H100 80GB HBM3 (FP8 KV)",
+        )
+    ax2.plot(
+        [r["concurrency"] for r in g4_bf16],
+        [r["output_throughput_tok_s"] for r in g4_bf16],
+        marker="s", linewidth=2.5, markersize=6.8, color=PALETTE["blue_main"],
+        label="Blackwell 96GB GDDR7 (BF16 KV)",
+    )
+    ax2.plot(
+        [r["concurrency"] for r in g4_fp8["vllm_fp8_scaling"]],
+        [r["output_throughput_tok_s"] for r in g4_fp8["vllm_fp8_scaling"]],
+        marker="D", linestyle="--", linewidth=2.2, markersize=6.2, color=PALETTE["teal"],
+        label="Blackwell 96GB GDDR7 (FP8 KV)",
+    )
+    ax2.set_xlabel("Concurrent Streams (C)")
+    ax2.set_ylabel("Qwen3-32B Decode Throughput (tok/s)")
+    max_tp = max(
+        max(r["output_throughput_tok_s"] for r in h_bf),
+        max(r["output_throughput_tok_s"] for r in (h_fp or h_bf)),
+    )
+    ax2.set_ylim(0, max_tp * 1.26)
+    ax2.grid(True, linestyle="--", alpha=0.32)
+    ax2.legend(loc="upper left", fontsize=8.3)
+    ax2.set_title("(b) Qwen3-32B Throughput: HBM3 vs GDDR7")
+
+    # (c) 92%-VRAM Allocatable KV Cache Token Pool: 80GB H100 vs 96GB Blackwell G4
+    h_kv_bf = (h100_32b["bf16_kv_pool_92pct"].get("kv_cache_tokens") or 0) / 1000.0
+    h_kv_fp = (h100_32b["fp8_kv_pool_92pct"].get("kv_cache_tokens") or 0) / 1000.0
+    g_kv_bf = g4_fp8["bf16_kv_pool_92pct"]["kv_cache_tokens"] / 1000.0
+    g_kv_fp = g4_fp8["fp8_kv_pool_92pct"]["kv_cache_tokens"] / 1000.0
+
+    xc = np.arange(2)
+    wc = 0.34
+    bc1 = ax3.bar(xc - wc / 2, [h_kv_bf, g_kv_bf], width=wc, color=PALETTE["red_2"], edgecolor="black", linewidth=1.2, label="BF16 KV Pool")
+    bc2 = ax3.bar(xc + wc / 2, [h_kv_fp, g_kv_fp], width=wc, color=PALETTE["green_3"], edgecolor="black", linewidth=1.2, label="FP8 KV Pool")
+    ax3.set_xticks(xc)
+    ax3.set_xticklabels(["H100 SXM5\n(80 GB HBM3)", "Blackwell G4\n(96 GB GDDR7)"], fontsize=9.4)
+    ax3.set_ylabel("Allocatable KV Cache Capacity (K Tokens)")
+    ax3.set_ylim(0, max(h_kv_fp, g_kv_fp) * 1.30)
+    ax3.grid(axis="y", linestyle="--", alpha=0.32)
+    for b in list(bc1) + list(bc2):
+        v = b.get_height()
+        ax3.text(b.get_x() + b.get_width() / 2, v + 3.0, f"{v:.1f}K", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax3.legend(loc="upper left", fontsize=8.6)
+    ax3.set_title("(c) 32B KV Capacity: 80GB vs 96GB")
+
+    fig.tight_layout(pad=1.4)
+    out_base = figures_dir / "fig7_h100_vs_blackwell_96g"
+    finalize_figure(fig, out_base)
+    return out_base
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", default=str(Path(__file__).resolve().parent.parent / "results"))
     ap.add_argument("--figures-dir", default=str(Path(__file__).resolve().parent.parent / "figures"))
     args = ap.parse_args()
-    out = render_fig6(Path(args.results_dir), Path(args.figures_dir))
-    print(f"Saved {out}.png and {out}.pdf")
+    rdir, fdir = Path(args.results_dir), Path(args.figures_dir)
+    out6 = render_fig6(rdir, fdir)
+    print(f"Saved {out6}.png and {out6}.pdf")
+    out7 = render_fig7(rdir, fdir)
+    if out7 is not None:
+        print(f"Saved {out7}.png and {out7}.pdf")
 
 
 if __name__ == "__main__":
